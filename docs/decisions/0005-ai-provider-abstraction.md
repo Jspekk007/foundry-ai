@@ -8,6 +8,8 @@
 The initial runtime is Ollama with Qwen3 8B. AWS Bedrock is a future target,
 but only Ollama is currently required. Model capabilities and provider APIs may
 differ, and there is not enough evidence to design a universal model interface.
+At this setup stage, only validated Ollama configuration exists; there is no
+provider client or application-facing model port yet.
 
 ## Decision
 
@@ -37,8 +39,8 @@ differ, and there is not enough evidence to design a universal model interface.
 
 ## Consequences
 
-- The first adapter remains small and can expose Ollama-specific settings
-  without exposing Ollama request types to feature modules.
+- When implemented, the Ollama adapter should remain small and keep Ollama
+  request types out of feature-module contracts.
 - A later Bedrock integration may require capability-specific interfaces or
   separate ports rather than pretending all providers are interchangeable.
 - Streaming, embeddings, tool calls, token accounting, retries, and provider
