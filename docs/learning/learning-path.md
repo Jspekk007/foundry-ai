@@ -6,7 +6,7 @@ requirements with predetermined answers.
 
 ## 1. HTTP and a local model
 
-Build a minimal Spring Boot endpoint that calls Ollama, then call that endpoint
+Build a minimal FastAPI endpoint that calls Ollama, then call that endpoint
 from the Next.js app. Add response streaming only after a non-streaming request
 works end to end.
 
@@ -72,7 +72,7 @@ Ask yourself:
 - If the API runs in AWS but Ollama runs on your Mac, how can the API reach it
   safely—and should it?
 - How will secrets, access control, backups, and deletion work?
-- Does a cloud model change the quality, latency, or privacy trade-off?
+- Does a cloud model change the quality, latency, and privacy trade-off?
 - Which boundaries in the application genuinely need to remain portable?
 
 ## Working principle

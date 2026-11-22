@@ -13,7 +13,7 @@ runtime target is one developer's Mac, with a possible AWS path later.
 ## Decision
 
 - Build the user interface with Next.js, React, and TypeScript.
-- Expose a Spring Boot API in Java as the orchestration and HTTP boundary.
+- Expose a FastAPI in Python as the orchestration and HTTP boundary.
 - Use HTTP for client/API communication and stream responses when useful.
 - Run initial inference locally through Ollama.
 - Make the selected Ollama model configurable.
@@ -23,7 +23,7 @@ runtime target is one developer's Mac, with a possible AWS path later.
 
 ## Why
 
-- The browser client and Java API have clear responsibilities and can be
+- The browser client and Python API have clear responsibilities and can be
   developed and understood independently.
 - A local model runtime enables hands-on experimentation without making a
   hosted inference service a prerequisite.
@@ -56,7 +56,7 @@ runtime target is one developer's Mac, with a possible AWS path later.
 - Streaming needs careful handling of disconnects, errors, and partial answers.
 - Local inference does not by itself solve persistence, privacy, or security
   once documents, logs, backups, or cloud services are introduced.
-- A provider adapter can become over-designed; add capabilities when a real
+- A provider adapter can become over-designed; add capabilities only when a real
   provider or model difference requires them.
 - Future RAG needs evaluation and source provenance; vector similarity is not
   proof that an answer is correct.

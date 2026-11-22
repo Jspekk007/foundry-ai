@@ -10,14 +10,14 @@ endpoints yet, so conventions should be established before feature APIs appear.
 
 ## Decision
 
-- Put business resources below `/api/v1`; keep actuator endpoints outside the
+- Put business resources below `/api/v1`; keep actuator/management endpoints outside the
   versioned resource namespace.
-- Use Spring MVC, explicit transport DTOs, resource-oriented paths, and standard
+- Use FastAPI, explicit transport DTOs, resource-oriented paths, and standard
   HTTP status and method semantics.
-- Publish an OpenAPI document with `springdoc-openapi` and enable its document
-  and UI in the explicit local profile. Keep them disabled by default pending an
+- Publish an OpenAPI document with FastAPI's built-in generation and enable its
+  document and UI in the explicit local profile. Keep them disabled by default pending an
   environment access policy.
-- Enable Spring MVC's RFC 9457 Problem Details support. When endpoints are
+- Enable FastAPI's RFC 9457 Problem Details support. When endpoints are
   introduced, map application exceptions centrally and return stable problem
   types and safe details. Validation errors may use a documented extension.
 - Never serialize persistence models, provider request objects, stack traces,
@@ -30,7 +30,7 @@ endpoints yet, so conventions should be established before feature APIs appear.
 - **Version every URL including management endpoints:** Rejected because
   operations endpoints are not product resources.
 - **A custom error envelope:** Rejected in favor of the interoperable Problem
-  Details format already supported by Spring.
+  Details format already supported by FastAPI.
 - **Expose Swagger UI in every environment by default:** Deferred until an
   intentional access policy exists.
 

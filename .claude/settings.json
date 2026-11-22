@@ -1,0 +1,13 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:11434",
+    "ANTHROPIC_AUTH_TOKEN": "ollama",
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_CUSTOM_HEADERS": "Authorization: Bearer ollama",
+    "ANTHROPIC_MODEL": "gemma4:12b",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemma4:12b",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen3.6:35b-a3b",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen3.6:35b-a3b",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  }
+}

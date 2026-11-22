@@ -11,36 +11,36 @@ sensitive, and management endpoints must not become public data surfaces.
 
 ## Decision
 
-- Keep safe shared defaults in `application.yml` and explicit developer settings
-  in `application-local.yml`. Activate `local` deliberately. Supply production
+- Keep safe shared defaults in `config.py` and explicit developer settings
+  in `local_config.py`. Activate `local` deliberately. Supply production
   values through deployment environment variables or a secret manager; do not
   commit secrets or add an empty production profile that suggests readiness.
-- Bind application settings through validated `@ConfigurationProperties`.
-  Keep Spring-owned keys under Spring namespaces.
-- Use Spring Boot Actuator with health and info exposed by default, hidden health
-  details, liveness/readiness probes, and Micrometer instrumentation.
+- Bind application settings through Pydantic `BaseSettings` classes.
+  Keep framework settings in environment variables.
+- Use standard health and info endpoints, hidden health details, liveness/readiness
+  probes, and Prometheus instrumentation.
 - Add the Prometheus registry. Expose scrape and raw metrics endpoints only in
   the local profile for now; production exposure requires a private management
   interface or explicit network/authentication policy.
-- Use Boot's ECS structured console logging, application name, bounded metric
+- Use structured logging, application name, bounded metric
   labels, and no logging of prompt/document content or secrets.
 - Retain graceful shutdown with a 30-second phase timeout. Deployment
   termination grace must exceed it.
-- Defer Flyway and Testcontainers until a database is selected. For PostgreSQL
-  persistence, use Flyway migrations and PostgreSQL Testcontainers to verify the
-  same database behavior used in production.
+- Defer SQLAlchemy and Alembic until a database is selected. For PostgreSQL
+  persistence, use Alembic migrations and Testcontainers with the same database
+  behavior used in production.
 
 ## Alternatives considered
 
-- **Expose all Actuator endpoints on the main listener:** Rejected because
+- **Expose all health and metrics endpoints on the main listener:** Rejected because
   metrics and operational details should have an explicit access boundary.
 - **Add a database and migration infrastructure preemptively:** Rejected
   because the backend has no persistence feature or schema yet.
 - **Use an in-memory database for future PostgreSQL integration tests:**
   Rejected for SQL, migration, and extension behavior that depends on
   PostgreSQL.
-- **Add a third-party JSON logging encoder:** Rejected because Spring Boot has
-  a built-in ECS formatter.
+- **Add a third-party JSON logging encoder:** Rejected because Python logging
+  standard libraries and tools provide sufficient structured logging.
 
 ## Consequences
 
@@ -54,6 +54,6 @@ sensitive, and management endpoints must not become public data surfaces.
 ## Revisit when
 
 - A production deployment defines its platform, management network, secret
-  source, metrics scraper, and retention policy.
+  source, metrics scraper, and retention permissions.
 - PostgreSQL/pgvector or another persistent data store is selected.
 - A deployment needs tracing export or additional observability signals.

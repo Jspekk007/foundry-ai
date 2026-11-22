@@ -13,7 +13,7 @@ building a general-purpose plugin or domain framework before use cases exist.
 ## Decision
 
 - Apply hexagonal dependency direction within feature modules.
-- Keep domain code independent of Spring and external systems.
+- Keep domain code independent of FastAPI and external systems.
 - Let application code coordinate use cases and define only the outbound ports
   required by those use cases.
 - Keep inbound adapters (initially REST) and outbound adapters (for example,

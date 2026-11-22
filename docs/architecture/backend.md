@@ -2,22 +2,31 @@
 
 ## Scope and implementation status
 
-The backend is a single Spring Boot deployment. This is a modular monolith: the
+The backend is a FastAPI deployment. This is a modular monolith: the
 code is divided by business capability, while deployment, process lifecycle, and
 initial operations remain one application. This document describes the intended
 boundaries; it does not imply that the listed product capabilities exist yet.
 
-The current API contains only the Spring Boot entry point, validated Ollama
-configuration, and shared HTTP documentation configuration. It has no chat
-endpoint, application service, persistence, or model calls.
+The current API contains the FastAPI entry point, shared HTTP documentation
+configuration, validated Ollama configuration, and the provider-neutral AI
+contract. It has no chat endpoint, conversation application service,
+provider client, persistence, or model calls.
 
 ## Feature modules
 
-Use direct, feature-first packages beneath `dev.foundryai.api`:
+Use feature-first packages beneath `foundry_ai.api`. The AI module keeps its
+public API contract under `foundry_ai.api.ai.api`. Its interface stays in
+`api`, request and response values are grouped under `api.model`, and neutral
+failures are grouped under `api.exception`. Consumers can depend on those
+public API packages without importing AI implementation packages:
 
 ```text
-dev.foundryai.api
-├── ai                 # provider-neutral model capability and provider adapters
+foundry_ai.api
+├── ai
+│   ├── api
+│   │   ├── model      # public request, response, and stream values
+│   │   └── exception  # public provider-neutral failures
+│   └── infrastructure # provider adapters and configuration
 ├── conversation       # conversation and message lifecycle
 ├── document           # document identity and ingestion lifecycle
 ├── knowledge          # RAG: chunking, embeddings, indexing, retrieval
@@ -29,8 +38,8 @@ dev.foundryai.api
 
 Each feature owns its public contract and implementation. Within a feature,
 introduce `api`, `application`, `domain`, and `infrastructure` packages only
-when code for those roles exists. Keep provider-specific code inside the `ai`
-module's infrastructure package; avoid a global `integrations` package that
+when code for those roles exists. Keep provider-specific code inside the AI
+module's infrastructure adapters; avoid a global `integrations` package that
 cuts across feature ownership.
 
 ### Dependency rules
@@ -39,9 +48,9 @@ cuts across feature ownership.
    explicitly defined event contract.
 2. Module dependencies are acyclic. Do not share entity classes, repositories,
    or implementation packages between modules.
-3. `domain` has no dependency on Spring, HTTP, persistence, model SDKs, or other
+3. `domain` has no dependency on FastAPI, HTTP, persistence, model SDKs, or other
    infrastructure. `application` coordinates domain behavior and owns the
-   outbound ports it needs.
+  outbound ports it needs.
 4. Inbound adapters (for example, REST controllers) call application use cases.
    Infrastructure adapters implement application-owned outbound ports.
 5. Keep `shared` small. A concept with business meaning belongs to the module
@@ -49,12 +58,13 @@ cuts across feature ownership.
 6. Use synchronous module APIs for direct work. Introduce domain events for
    meaningful state changes and asynchronous work only when there is a concrete
    reliability or decoupling need; do not use events for streamed model tokens.
+7. Conversation and other feature modules may depend on
+   `foundry_ai.api.ai.api` and its `model` and `exception` subpackages. The
+   AI module does not depend on conversation or other consuming features.
 
-Spring Modulith is the recommended module-level verification and documentation
-tool. Add its verification to the architecture test suite as the first feature
-module gains real code. ArchUnit is useful for additional rules within a module,
-such as keeping domain packages independent of application and infrastructure;
-avoid duplicating Modulith's module-boundary checks with a second rule set.
+Pydantic and Python's type system are the primary tools for contract enforcement.
+ArchUnit-equivalent testing should be achieved through thorough integration testing
+and strict adherence to the package boundaries defined here.
 
 ## Hexagonal architecture
 
@@ -84,58 +94,67 @@ infrastructure adapter depends on that port and implements it.
 - Publish an OpenAPI document. The API document and Swagger UI are enabled in
   the `local` profile; keep them disabled by default until an environment has
   an intentional documentation access policy.
-- Use Spring's RFC 9457 `ProblemDetail` support for errors. Centralize
-  application-specific exception mapping when the first endpoint is added.
+- Use Pydantic `ValidationError` and `ProblemDetail` (RFC 9457) for errors.
+  Centralize application-specific exception mapping when the first endpoint is added.
   Validation failures may add a stable `errors` extension; never return stack
-  traces, internal exception text, prompts, or document content in an error.
+  traces, internal exception text, prompts, or document contents in an error.
 
 ## AI provider boundary
 
-The `ai` module owns the narrow application-facing contract for model
-capabilities actually used by a feature. Its Ollama adapter owns Ollama HTTP
-details. The current Ollama endpoint, model, and timeouts are configuration,
-not business rules. Add a provider-selection setting when a second adapter or
-runtime selection use case exists. Preserve a seam for AWS Bedrock, but add a
-Bedrock adapter only when that target is being integrated. Do not promise
-feature parity across providers before the required capabilities are known.
+The AI API exposes synchronous and streaming text generation through the
+provider-neutral `LanguageModel` contract. Requests contain ordered system,
+user, and assistant messages; options cover temperature and maximum output
+tokens. Responses and stream completion events carry the model identifier and
+optional usage. Streaming uses `asyncio.Stream` or `AsyncIterator`, with
+provider-neutral errors signaled through `onError` and best-effort cancellation
+of provider work. Tool calling is outside the initial contract.
 
-The current typed settings describe the local Ollama endpoint and `qwen3:8b`
-model only. There is no provider client or chat orchestration in this setup.
+Provider implementations belong in infrastructure adapters. Provider choice is
+configuration-driven, with one active provider per application instance; this
+does not introduce a runtime registry or model router. Keep Ollama HTTP and
+configuration details out of the public API. Preserve AWS Bedrock as a future
+adapter, without promising capability parity before its behavior is known.
+
+The public contract is present, but no Ollama client, model-generation
+application service, or conversation orchestration is implemented yet. The
+current typed settings describe the local Ollama endpoint and `qwen3:8b` model.
 
 ## Configuration and operations
 
-- `application.yml` contains safe common defaults. `application-local.yml` is
-  explicit opt-in via `SPRING_PROFILES_ACTIVE=local`; no production secrets are
+- `config.py` (or equivalent) contains safe common defaults. `local_config.py` is
+  explicit opt-in via `APP_ENV=local`; no production secrets are
   committed. Production values should come from the deployment environment or
   secret manager, not a copied local profile.
-- Bind application-owned settings through validated `@ConfigurationProperties`
-  classes. Keep framework settings in Spring's own namespaces.
-- Actuator health and info are exposed by default, with health details hidden.
-  The local profile additionally exposes metrics and Prometheus for development.
+- Bind application-owned settings through Pydantic `BaseSettings` classes.
+  Keep framework settings in standard environment variables.
+- Actuator health and info are exported via standard endpoints. The local
+  profile additionally exposes metrics and Prometheus for development.
   Before production, put scrape endpoints on a private management interface or
   protect them with the deployment's network and authentication controls.
-- Actuator supplies Micrometer instrumentation; the Prometheus registry exports
+- Actuator supplies Prometheus metrics; the Prometheus registry exports
   metrics in Prometheus format. Add bounded, low-cardinality tags only. Do not
   use user, conversation, prompt, document, or model-generated text as a metric
   tag.
-- Console logs use Spring Boot's ECS structured format. Log request metadata and
+- Console logs use structured logging. Log request metadata and
   operational outcomes, not prompts, document contents, credentials, or full
   model responses.
 - Graceful shutdown waits up to 30 seconds for active work. A future deployment
   must set its termination grace period longer than that timeout.
 
 This is an architecture baseline, not a claim that the API is ready for
-multi-user production traffic. Authentication/authorization, request limits,
+multi-user production traffic.
+Authentication/authorization, request limits,
 management-network policy, and data-retention rules must be designed before
 exposing product endpoints to users.
 
 ## Persistence and integration test choices
 
-There is no database in the current backend. Keep Flyway and Testcontainers out
-until a persistence engine and schema are selected. Once PostgreSQL/pgvector is
-chosen, use Flyway for versioned schema changes and Testcontainers with the
-same PostgreSQL major version for persistence integration tests. Avoid using an
-in-memory substitute for behavior that depends on PostgreSQL or pgvector.
+There is no database in the current backend. Keep SQLAlchemy and Alembic out
+of the initial MVP until a persistence engine and schema are selected. Once
+PostgreSQL/pgvector is chosen, use Alembic for versioned schema changes and
+Testcontainers with the same PostgreSQL major version for persistence integration
+tests. Avoid using an in-memory substitute for behavior that depends on
+PostgreSQL or pgvector.
 
 ## Related decisions
 
@@ -143,4 +162,4 @@ in-memory substitute for behavior that depends on PostgreSQL or pgvector.
 - [0003 Hexagonal architecture](../decisions/0003-hexagonal-architecture.md)
 - [0004 HTTP API and errors](../decisions/0004-http-api-and-errors.md)
 - [0005 AI provider abstraction](../decisions/0005-ai-provider-abstraction.md)
-- [0006 Configuration and operability](../decisions/0006-configuration-and-operability.md)
+- [0006 Project Scope and Stack](../decisions/0006-project-scope-and-stack.md)
