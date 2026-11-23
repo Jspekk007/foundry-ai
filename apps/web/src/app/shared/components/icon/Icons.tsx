@@ -292,6 +292,37 @@ export const Logs: SvgIcon = (props) => (
   </DecorativeSvg>
 );
 
+export const ApiKeys: SvgIcon = (props) => (
+  <DecorativeSvg
+    {...props}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    viewBox="0 0 24 24"
+  >
+    <path d="M12 1v22" />
+    <path d="M17 5H9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" />
+    <path d="M12.5 11.5h-1v-1h1v1Zm0-3h-1v-1h1v1Zm3.5.5h-1v-1h1v1Zm0-3h-1v-1h1v1Z" />
+  </DecorativeSvg>
+);
+
+export const Research: SvgIcon = (props) => (
+  <DecorativeSvg
+    {...props}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    viewBox="0 0 24 24"
+  >
+    <path d="M21 21l-6-6" />
+    <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" />
+  </DecorativeSvg>
+);
+
 // Mapping
 export const Icons = {
   add: Add,
@@ -320,6 +351,16 @@ export const Icons = {
   content: Content,
   support: Support,
   logs: Logs,
+  overview: DashBoard,
+  chat: Content,
+  crawl: Support,
+  extract: Logs,
+  research: Research,
+  usage: User,
+  billing: Bell,
+  "api-keys": ApiKeys,
+  "team-settings": Settings,
+  websets: PanelLeft,
 } as const;
 
 export type IconName = keyof typeof Icons;
