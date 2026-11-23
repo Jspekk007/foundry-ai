@@ -1,0 +1,39 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Foundry API",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "foundry_ai.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8080"
+            ],
+            "cwd": "${workspaceFolder}/apps/api",
+            "envFile": "${workspaceFolder}/apps/api/.env",
+            "jinja": false,
+            "justMyCode": true
+        },
+        {
+            "name": "Foundry API (Local Debug)",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "127.0.0.1",
+                "port": 5678
+            },
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}/apps/api",
+                    "remoteRoot": "${workspaceFolder}/apps/api"
+                }
+            ],
+            "justMyCode": true
+        }
+    ]
+}
