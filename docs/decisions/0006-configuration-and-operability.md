@@ -11,10 +11,10 @@ sensitive, and management endpoints must not become public data surfaces.
 
 ## Decision
 
-- Keep safe shared defaults in `config.py` and explicit developer settings
-  in `local_config.py`. Activate `local` deliberately. Supply production
-  values through deployment environment variables or a secret manager; do not
-  commit secrets or add an empty production profile that suggests readiness.
+- Keep typed settings in `core/config.py` and an explicit `.env.example` for
+  local development. Activate `local` deliberately. Supply production values
+  through deployment environment variables or a secret manager; do not commit
+  secrets.
 - Bind application settings through Pydantic `BaseSettings` classes.
   Keep framework settings in environment variables.
 - Use standard health and info endpoints, hidden health details, liveness/readiness
@@ -24,18 +24,21 @@ sensitive, and management endpoints must not become public data surfaces.
   interface or explicit network/authentication policy.
 - Use structured logging, application name, bounded metric
   labels, and no logging of prompt/document content or secrets.
+- Keep generation disabled by default. If it is explicitly enabled in production,
+  require an API key while product authentication is still being designed.
 - Retain graceful shutdown with a 30-second phase timeout. Deployment
   termination grace must exceed it.
-- Defer SQLAlchemy and Alembic until a database is selected. For PostgreSQL
-  persistence, use Alembic migrations and Testcontainers with the same database
-  behavior used in production.
+- The project has selected PostgreSQL/pgvector as its persistence target. Add
+  SQLAlchemy and Alembic with the first persistence feature, when its schema and
+  data behavior are defined. Use Alembic migrations and Testcontainers with the
+  same PostgreSQL behavior used in production.
 
 ## Alternatives considered
 
 - **Expose all health and metrics endpoints on the main listener:** Rejected because
   metrics and operational details should have an explicit access boundary.
-- **Add a database and migration infrastructure preemptively:** Rejected
-  because the backend has no persistence feature or schema yet.
+- **Add a database and migration infrastructure before a persistence feature:**
+  Rejected because the backend has no persistence behavior or schema yet.
 - **Use an in-memory database for future PostgreSQL integration tests:**
   Rejected for SQL, migration, and extension behavior that depends on
   PostgreSQL.
@@ -55,5 +58,5 @@ sensitive, and management endpoints must not become public data surfaces.
 
 - A production deployment defines its platform, management network, secret
   source, metrics scraper, and retention permissions.
-- PostgreSQL/pgvector or another persistent data store is selected.
+- A persistence feature defines the first PostgreSQL/pgvector schema.
 - A deployment needs tracing export or additional observability signals.

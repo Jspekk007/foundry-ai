@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/info"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Service information is returned', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json()).to.have.property('name');
+        pm.expect(pm.response.json()).to.have.property('version');
+      });
+    language: text/javascript
+order: 3000

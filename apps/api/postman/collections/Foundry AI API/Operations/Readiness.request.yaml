@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/health/ready"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Service is ready', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().status).to.equal('ready');
+      });
+    language: text/javascript
+order: 2000

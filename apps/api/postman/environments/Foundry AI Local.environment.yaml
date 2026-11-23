@@ -1,0 +1,6 @@
+name: Foundry AI Local
+values:
+  - key: base_url
+    value: 'http://127.0.0.1:8000'
+  - key: generation_api_key
+    value: ''

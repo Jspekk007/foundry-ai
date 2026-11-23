@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 676bf180-0fea-4725-bceb-08bb95175579
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Foundry AI API: b43b302e-1b5e-4e1e-9610-453c10e5274e
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

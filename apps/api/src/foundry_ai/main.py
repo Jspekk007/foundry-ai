@@ -1,0 +1,99 @@
+"""FastAPI application factory and ASGI entry point."""
+
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
+from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from foundry_ai.core.config import Settings, get_settings
+from foundry_ai.core.logging import configure_logging
+from foundry_ai.features.generation.ollama import OllamaLanguageModel
+from foundry_ai.features.generation.ports import LanguageModel
+from foundry_ai.features.generation.router import router as generation_router
+from foundry_ai.features.generation.service import GenerateText
+from foundry_ai.http.errors import register_exception_handlers
+from foundry_ai.http.middleware import RequestContextMiddleware
+from foundry_ai.http.router import router as http_router
+
+
+def create_app(
+    settings: Settings | None = None,
+    language_model: LanguageModel | None = None,
+) -> FastAPI:
+    """Build the API with explicit settings and optional test model injection."""
+
+    app_settings = settings or get_settings()
+    configure_logging(app_settings.log_level)
+
+    if app_settings.generation_enabled and language_model is None:
+        language_model = OllamaLanguageModel(
+            base_url=str(app_settings.ollama_base_url),
+            model_id=app_settings.ollama_model or "",
+            timeout_seconds=app_settings.ollama_timeout_seconds,
+        )
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
+        application.state.is_ready = True
+        try:
+            yield
+        finally:
+            application.state.is_ready = False
+
+    app = FastAPI(
+        title=app_settings.app_name,
+        version=app_settings.app_version,
+        description="Foundry AI application API",
+        openapi_url="/openapi.json" if app_settings.is_local else None,
+        docs_url="/docs" if app_settings.is_local else None,
+        redoc_url=None,
+        lifespan=lifespan,
+    )
+    app.state.settings = app_settings
+    app.state.is_ready = False
+    app.state.generation_service = (
+        GenerateText(language_model)
+        if app_settings.generation_enabled and language_model is not None
+        else None
+    )
+
+    app.include_router(http_router)
+    if app_settings.generation_enabled:
+        app.include_router(generation_router)
+    register_exception_handlers(app)
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=app_settings.trusted_hosts)
+    if app_settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=app_settings.cors_origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=[
+                "Content-Type",
+                "Authorization",
+                "X-API-Key",
+                "X-Request-ID",
+            ],
+            expose_headers=["X-Request-ID"],
+        )
+    app.add_middleware(RequestContextMiddleware)
+
+    if app_settings.is_local:
+        Instrumentator(
+            should_group_status_codes=True,
+            should_ignore_untemplated=True,
+            excluded_handlers=["/actuator/prometheus"],
+        ).instrument(app).expose(
+            app,
+            endpoint="/actuator/prometheus",
+            include_in_schema=False,
+        )
+
+    return app
+
+
+app = create_app()

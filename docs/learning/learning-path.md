@@ -4,19 +4,20 @@ Build in small stages. At each stage, explain the trade-off in your own words
 before adding the next layer. The questions are prompts for investigation, not
 requirements with predetermined answers.
 
-## 1. HTTP and a local model
+## 1. HTTP boundary and a local model
 
-Build a minimal FastAPI endpoint that calls Ollama, then call that endpoint
-from the Next.js app. Add response streaming only after a non-streaming request
-works end to end.
+The FastAPI health/info endpoints, configuration, error contract, and
+non-streaming Ollama generation endpoint are in place. Run the API and call
+`POST /api/v1/generations`, then connect it from Next.js. Add SSE response
+streaming after the non-streaming request works end to end.
 
 Ask yourself:
 
 - Why should the browser call the application API instead of Ollama directly?
 - What should the API own, and what belongs in the UI?
-- Which failures can happen before the first streamed bytes? Which can happen
-  after streaming begins?
-- What behavior changes when the client disconnects?
+- Which model failures should the API expose as stable Problem Details?
+- What behavior will need to change when responses stream and clients
+  disconnect?
 
 ## 2. Model comparison and evaluation
 

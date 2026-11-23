@@ -1,24 +1,21 @@
 # Foundry AI
 
-Foundry AI is a standalone AI platform in development. Its current direction is
-local-first: a web client calls a Spring Boot API, which will eventually
-orchestrate local or hosted AI providers. The current local runtime is Ollama
-with Qwen3 8B; AWS Bedrock is a future integration target.
+Foundry AI is a learning-oriented enterprise knowledge and operations copilot
+for compliance and contract workflows. The selected stack is Next.js,
+TypeScript, Python, FastAPI, Pydantic, LangChain, LangGraph, PostgreSQL with
+pgvector, Ollama, and AWS Bedrock.
 
-## Current status
-
-- `apps/api` is a Java 25 / Spring Boot 4.1.2 API baseline. It has configuration,
-  API documentation, Actuator, and operational defaults, but no chat endpoint,
-  application services, persistence, or Ollama client yet.
-- `apps/web` is a Next.js application shell. It is not yet connected to the API.
-- The worker, shared packages, and infrastructure directories are reserved for
-  later work; they do not currently contain implementations.
+The implementation is being built in small steps. The API has a production
+quality service foundation: typed configuration, structured logs, RFC 9457
+errors, tests, a non-root container image, and a local Ollama generation
+endpoint. Persistence, grounded retrieval, Bedrock, and agent workflows are
+future steps.
 
 ## Repository layout
 
-```text
+~~~text
 apps/
-  api/              Spring Boot backend
+  api/              FastAPI backend
   web/              Next.js frontend
   worker/           reserved for future background work
 packages/           reserved shared packages
@@ -27,59 +24,88 @@ docs/
   architecture/     system and backend architecture
   decisions/        architecture decision records (ADRs)
   learning/         staged project learning path
-```
+~~~
 
 ## Backend quick start
 
-Requirements: Java 25. The Maven wrapper is included, so a separate Maven
-installation is not required.
+From the repository root, start the API with one command:
 
-From the repository root:
+~~~bash
+./apps/api/dev
+~~~
 
-```bash
-cd apps/api
-./mvnw clean verify
-```
+The launcher requires Python 3.13 and handles the virtual environment,
+editable project install, development tools, and local `.env` setup. It leaves
+an existing `.env` untouched. If you created one before this setup, copy the
+new values from `.env.example`, including `GENERATION_ENABLED=true`. Override
+the local bind address or port with HOST and PORT.
 
-Run the API with the local profile:
+Check that startup completed:
 
-```bash
-cd apps/api
-SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
-```
+~~~bash
+curl -i http://127.0.0.1:8000/health/ready
+~~~
 
-The local profile configures Ollama at `http://localhost:11434` with model
-`qwen3:8b`. Override these settings with `OLLAMA_BASE_URL`, `OLLAMA_MODEL`,
-`OLLAMA_CONNECT_TIMEOUT`, and `OLLAMA_RESPONSE_TIMEOUT`. These values are
-validated at startup when the local profile is active. The API currently does
-not make requests to Ollama.
+A ready response has status 200, body {"status":"ready"}, and an X-Request-ID
+header. Liveness is available at /health/live. OpenAPI at /openapi.json, Swagger
+UI at /docs, and Prometheus metrics at /actuator/prometheus are enabled only
+when APP_ENV=local. Health endpoints do not expose dependency details.
 
-With the default profile, Actuator exposes only `/actuator/health` and
-`/actuator/info`; OpenAPI and metrics endpoints are disabled. The local profile
-enables `/v3/api-docs`, `/swagger-ui/index.html`, `/actuator/metrics`, and
-`/actuator/prometheus`. Do not activate the local profile in a production
-deployment.
+The readiness check covers application startup only and does not claim that
+Ollama is available. The generation endpoint requires a reachable Ollama
+instance and a model installed there. Its response explicitly says
+`grounding_status: "not_grounded"`: generated text has no source documents and
+must not be treated as a verified compliance answer.
+
+Generate text by sending ordered chat messages:
+
+~~~bash
+curl -sS http://127.0.0.1:8000/api/v1/generations \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Explain what a vector database does in two sentences."}]}'
+~~~
+
+Configure `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, and `OLLAMA_TIMEOUT_SECONDS` in
+`apps/api/.env` for your local Ollama instance. The API does not install or
+start Ollama or download a model. Run checks with `cd apps/api &&
+.venv/bin/python -m ruff check . && .venv/bin/python -m pytest`.
+
+## Container
+
+Build from the repository root:
+
+~~~bash
+docker build -f apps/api/Dockerfile -t foundry-ai-api .
+docker run --rm -p 8000:8000 foundry-ai-api
+~~~
+
+The image runs as a non-root user, keeps API docs and metrics disabled, uses
+one Uvicorn worker, and has a container health check. Set `TRUSTED_HOSTS` to a
+JSON array of deployment host names. Set `CORS_ORIGINS` to explicit browser
+origins. Do not use wildcard values. Generation stays disabled in production
+unless it is explicitly enabled and protected with `GENERATION_API_KEY`.
+
+This is a deployable service foundation, not yet a multi-user production
+product. Authentication, authorization, request limits, and deployment
+management-network policy must be defined before exposing business endpoints.
 
 ## Web quick start
 
 The web app uses pnpm:
 
-```bash
+~~~bash
 cd apps/web
 pnpm install
 pnpm dev
-```
+~~~
 
-The development server runs at `http://localhost:3000`. See
-[`apps/web/README.md`](apps/web/README.md) for the frontend's setup notes.
+The development server runs at http://localhost:3000. See
+apps/web/README.md for the frontend setup notes.
 
 ## Architecture documentation
 
-- [System overview](docs/architecture/system-overview.md)
-- [Backend architecture and module boundaries](docs/architecture/backend.md)
-- [Architecture documentation index](docs/architecture/README.md)
-- [Learning path](docs/learning/learning-path.md)
-- [ADRs](docs/decisions/)
-
-The architecture docs distinguish current implementation from planned
-capabilities. Update them as features or operational requirements are added.
+- System overview: docs/architecture/system-overview.md
+- Backend architecture and module boundaries: docs/architecture/backend.md
+- Architecture documentation index: docs/architecture/README.md
+- Learning path: docs/learning/learning-path.md
+- Decisions: docs/decisions/

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "foundry-ai-api"
+version = "0.1.0"
+description = "Foundry AI's FastAPI backend"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.165,<0.166",
+  "langchain-ollama>=1.1,<1.2",
+  "prometheus-fastapi-instrumentator>=8.1,<8.2",
+  "pydantic-settings>=2.16,<2.17",
+  "uvicorn[standard]>=0.54,<0.55",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28,<0.29",
+  "pytest>=9.0,<9.1",
+  "ruff>=0.15,<0.16",
+  "uv>=0.10,<0.11",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/foundry_ai"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["foundry_ai"]

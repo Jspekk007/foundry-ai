@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/health/live"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Service is live', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().status).to.equal('ok');
+      });
+      pm.test('Request ID is returned', () => {
+        pm.expect(pm.response.headers.has('X-Request-ID')).to.be.true;
+      });
+    language: text/javascript
+order: 1000

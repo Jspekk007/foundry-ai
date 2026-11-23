@@ -13,9 +13,10 @@ later changes harder and could couple business rules to infrastructure.
 ## Decision
 
 - Keep one deployable FastAPI application and organize code by feature under
-  `foundry_ai.api`.
-- Treat `ai`, `conversation`, `document`, `knowledge`, `agent`, and `evaluation`
-  as separate modules with owned contracts and implementation packages.
+  `foundry_ai.features`.
+- Treat `generation`, `conversation`, `document`, `knowledge`, `agent`, and
+  `evaluation` as separate modules with owned contracts and implementation
+  packages.
 - Permit module dependencies only through public APIs or explicit event
   contracts. Keep the dependency class acyclic.
 - Use clear-module organization and type-hinting to verify and document module
@@ -23,8 +24,8 @@ later changes harder and could couple business rules to infrastructure.
 - Use application-level architecture rules for additional architectural checks,
   such as ensuring dependencies between hexagonal layers. Do not duplicate
   module boundary rules.
-- Keep `shared` limited to cross-cutting technical code; business concepts stay
-  with their owning feature.
+- Keep `core` and `http` limited to cross-cutting technical code; business
+  concepts stay with their owning feature.
 
 ## Alternatives considered
 

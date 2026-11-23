@@ -2,59 +2,60 @@
 
 ## Purpose
 
-This project is a learning-oriented, local-first document assistant. The goal is to
-build a useful chatbot that can answer questions about and help analyze many kinds
-of documents, while learning how the AI system works—not just wiring together a
-model and a UI.
-
-These documents are the current architectural baseline and the reasoning behind
-it. They are context for future contributors and agents, not a claim that every
-planned component already exists. Update them when implementation or constraints
-change.
+Foundry AI is a learning-oriented enterprise knowledge and operations copilot
+for compliance and contract workflows. These documents record the accepted
+architecture and the reasons behind it. They distinguish implemented
+capabilities from the selected future stack.
 
 ## Current baseline
 
-```text
+~~~text
 User
   │
   ▼
 Next.js + React + TypeScript
-  │  HTTP; streamed responses where useful
+  │  HTTP
   ▼
-Spring Boot API (Java)
-  │  provider interface / adapter
-  ▼
-Ollama on the developer's Mac
-  └── locally selected language model
-```
+FastAPI + Pydantic
+  ├── health, info, configuration, request IDs, structured logs
+  └── POST /api/v1/generations → Ollama (ungrounded text)
+~~~
 
-The API owns orchestration. The web app owns the user experience. Ollama is the
-initial inference runtime; model choice should be configurable so models can be
-compared without changing the user interface or core application flow.
+The FastAPI service exposes a non-streaming text generation endpoint through
+Ollama. It does not yet use a database or retrieve grounding sources.
 
-## Evolution path (not part of the initial implementation)
+## Selected direction
 
-```text
+~~~text
+Next.js / TypeScript → FastAPI / Python → LangChain and LangGraph
+                                      ├→ Ollama locally
+                                      └→ AWS Bedrock in cloud deployments
+
 Documents → extraction → chunking → embeddings → PostgreSQL + pgvector
-                                                     │
-Question → retrieval ────────────────────────────────┘
-    → context-grounded generation → answer + source references
-```
+Question → retrieval → grounded answer with source references
+                       └→ LangGraph approval flow before sensitive actions
+~~~
 
-Evaluation and application events should be introduced as the system gains
-retrieval and document workflows. AWS is a possible deployment path, not a
-current dependency or a reason to build cloud-specific abstractions up front.
+PostgreSQL/pgvector, document retrieval, agent workflows, evaluations, and AWS
+deployment will be implemented when their application use cases are introduced.
+The local Ollama generation integration is implemented. Keep the API as a
+modular monolith, and add only boundaries and infrastructure that support a
+real feature.
 
 ## Documents
 
 - [System overview](./system-overview.md): components, request flow, evolution,
   and quality attributes.
 - [Backend architecture](./backend.md): module boundaries, dependency rules,
-  API conventions, AI seams, and the operations baseline.
-- [Decision 0001: local-first application baseline](../decisions/0001-local-first-baseline.md):
-  choices, alternatives, consequences, and reconsideration triggers.
-- [Decisions 0002–0006](../decisions/0002-modular-monolith.md): backend
-  structure, hexagonal boundaries, HTTP conventions, provider abstraction,
-  configuration, and operations.
+  HTTP conventions, provider boundaries, and operations.
+- [Data schema](./data-schema.md): proposed legal-document and retrieval data
+  model; no migrations have been created yet.
+- [Decision 0001: local-first baseline](../decisions/0001-local-first-baseline.md)
+- [Decision 0002: modular monolith](../decisions/0002-modular-monolith.md)
+- [Decision 0003: hexagonal boundaries](../decisions/0003-hexagonal-architecture.md)
+- [Decision 0004: versioned HTTP API and errors](../decisions/0004-http-api-and-errors.md)
+- [Decision 0005: AI provider abstraction](../decisions/0005-ai-provider-abstraction.md)
+- [Decision 0006: configuration and operability](../decisions/0006-configuration-and-operability.md)
+- [Decision 0007: project scope and stack](../decisions/0007-project-scope-and-stack.md)
 - [Learning path](../learning/learning-path.md): staged implementation and
   questions to answer while building.

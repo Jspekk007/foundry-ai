@@ -1,0 +1,6 @@
+{
+  "include": ["apps/api/src", "apps/api/tests"],
+  "exclude": ["**/__pycache__"],
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic"
+}

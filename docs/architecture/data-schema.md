@@ -1,6 +1,9 @@
 # Data Schema: Corporate Compliance & Contract Management
 
-This document defines the data model for the **Foundry AI** knowledge engine. It is designed to handle complex, unstructured legal and financial documents while ensuring high-precision retrieval.
+This document proposes a data model for the **Foundry AI** knowledge engine.
+It is designed for complex legal and financial documents and high-precision
+retrieval. PostgreSQL/pgvector is selected, but no schema or migration has been
+implemented yet; refine these fields with the first persistence use case.
 
 ## Core Design Principles
 
