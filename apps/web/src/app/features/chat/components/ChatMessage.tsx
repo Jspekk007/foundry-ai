@@ -1,3 +1,4 @@
+import { Avatar } from "@/app/shared/components/avatar/Avatar";
 import type { ChatMessage as ChatMessageType } from "../types/chat";
 import styles from "./ChatMessage.module.scss";
 
@@ -14,14 +15,17 @@ export function ChatMessage({ message }: ChatMessageProps) {
         isUser ? styles.userMessage : styles.assistantMessage
       }`}
     >
-      <span className="role">{isUser ? "You" : "Foundry AI"}</span>
+      <div
+        className={`${styles.header} ${isUser ? styles.userHeader : styles.assistantHeader}`}
+      >
+        <Avatar />
+        <span className={styles.role}>{isUser ? "You" : "Foundry AI"}</span>
+      </div>
 
-      <p className="content">{message.content}</p>
+      <p className={styles.content}>{message.content}</p>
 
       {message.metadata && (
-        <div className="metadata">
-          <span>{message.metadata.model_id}</span>
-
+        <div className={styles.metadata}>
           {message.metadata.usage && (
             <span>{message.metadata.usage.total_tokens} tokens</span>
           )}

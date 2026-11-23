@@ -56,3 +56,16 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
+
+.userHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  
+}
+
+.assistantHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}

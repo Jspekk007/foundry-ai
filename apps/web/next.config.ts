@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
       "@/": "./src/",
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com",
+        port: "",
+        pathname: "/u/**",
+      },
+    ],
+  },
+  typescript: {
+    tsconfigPath: "tsconfig.json",
+  },
 };
 
 export default nextConfig;
