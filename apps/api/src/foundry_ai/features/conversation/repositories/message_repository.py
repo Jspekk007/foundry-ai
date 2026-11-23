@@ -1,0 +1,45 @@
+import uuid
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from foundry_ai.features.conversation.models.message import Message
+from foundry_ai.features.conversation.models.message_role import MessageRole
+
+
+class MessageRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def create(
+        self,
+        conversation_id: uuid.UUID,
+        role: MessageRole,
+        content: str,
+        model_id: str | None = None,
+    ) -> Message:
+        message = Message(
+            conversation_id=conversation_id,
+            role=role,
+            content=content,
+            model_id=model_id,
+        )
+
+        self.session.add(message)
+        await self.session.flush()
+
+        return message
+
+    async def list_by_conversation(
+        self,
+        conversation_id: uuid.UUID,
+    ) -> list[Message]:
+        statement = (
+            select(Message)
+            .where(Message.conversation_id == conversation_id)
+            .order_by(Message.created_at.asc(), Message.id.asc())
+        )
+
+        result = await self.session.execute(statement)
+
+        return list(result.scalars().all())

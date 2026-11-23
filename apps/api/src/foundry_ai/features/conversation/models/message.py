@@ -5,16 +5,18 @@ from typing import TYPE_CHECKING
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Enum,
     ForeignKey,
     Index,
     String,
     Text,
+    Uuid,
     func,
 )
-from sqlalchemy import Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from foundry_ai.core.database.base import Base
+from foundry_ai.features.conversation.models.message_role import MessageRole
 
 if TYPE_CHECKING:
     from foundry_ai.features.conversation.models.conversation import Conversation
@@ -47,8 +49,15 @@ class Message(Base):
         nullable=False,
     )
 
-    role: Mapped[str] = mapped_column(
-        String(20),
+    role: Mapped[MessageRole] = mapped_column(
+        Enum(
+            MessageRole,
+            name="message_role",
+            native_enum=False,
+            create_constraint=False,
+            values_callable=lambda enum: [member.value for member in enum],
+            length=20,
+        ),
         nullable=False,
     )
 

@@ -1,20 +1,23 @@
 from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
 
-from foundry_ai.core.config import get_settings
 
-settings = get_settings()
+def create_db_session_factory(
+    database_url: str,
+) -> tuple[AsyncEngine, async_sessionmaker[AsyncSession]]:
+    engine = create_async_engine(
+        database_url,
+        pool_pre_ping=True,
+    )
 
-engine = create_async_engine(
-    settings.database_url.get_secret_value(),
-    pool_pre_ping=True,
-)
+    session_factory = async_sessionmaker(
+        bind=engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+    )
 
-async_session_factory = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-)
+    return engine, session_factory

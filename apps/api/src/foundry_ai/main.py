@@ -5,10 +5,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
+from sqlalchemy import text
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from foundry_ai.core.config import Settings, get_settings
+from foundry_ai.core.database.engine import create_db_session_factory
 from foundry_ai.core.logging import configure_logging
 from foundry_ai.features.generation.ollama import OllamaLanguageModel
 from foundry_ai.features.generation.ports import LanguageModel
@@ -37,11 +39,23 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
+        engine, session_factory = create_db_session_factory(
+            app_settings.database_url.get_secret_value()
+        )
+
+        application.state.db_engine = engine
+        application.state.db_session_factory = session_factory
+
+        async with engine.connect() as connection:
+            await connection.execute(text("SELECT 1"))
+
         application.state.is_ready = True
+
         try:
             yield
         finally:
             application.state.is_ready = False
+            await engine.dispose()
 
     app = FastAPI(
         title=app_settings.app_name,

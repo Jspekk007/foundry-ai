@@ -1,9 +1,13 @@
 from collections.abc import AsyncGenerator
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import Request
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from foundry_ai.core.database.engine import async_session_factory
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    async with async_session_factory() as session:
+async def get_db(request: Request) -> AsyncGenerator[AsyncSession]:
+    session_factory: async_sessionmaker[AsyncSession] = (
+        request.app.state.db_session_factory
+    )
+
+    async with session_factory() as session:
         yield session
