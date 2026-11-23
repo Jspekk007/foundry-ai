@@ -1,4 +1,11 @@
+import { Metadata } from "next/types";
 import "./globals.scss";
+import { AppShell } from "./shared/components/layout/AppShell/AppShell";
+
+export const metadata: Metadata = {
+  title: "Foundry AI",
+  description: "Local-first AI workspace",
+};
 
 export default function RootLayout({
   children,
@@ -7,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,19 @@
+
+@use "../tokens/colors" as colors;
+@use "../tokens/tokens" as tokens;
+
+// Consistent keyboard focus
+@mixin focus-visible {
+  &:focus-visible {
+    outline: tokens.$focus-ring-width solid colors.$color-border-focus;
+    outline-offset: tokens.$focus-ring-offset;
+  }
+}
+
+// Remove default browser outline when
+// custom focus styling is applied.
+@mixin focus-reset {
+  &:focus {
+    outline: none;
+  }
+}

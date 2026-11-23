@@ -1,0 +1,80 @@
+
+@use "./colors" as colors;
+
+// Font families
+$font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+// Font sizes
+$font-size-xs: 11px;
+$font-size-sm: 12px;
+$font-size-md: 14px;
+$font-size-lg: 16px;
+$font-size-xl: 20px;
+$font-size-2xl: 24px;
+$font-size-3xl: 30px;
+
+// Line heights
+$line-height-tight: 1.25;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.7;
+
+// Font weights
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Display
+@mixin type-display-lg {
+  font-family: $font-sans;
+  font-size: $font-size-2xl;
+  line-height: 32px;
+  font-weight: $font-weight-semibold;
+  color: colors.$color-text-primary;
+}
+
+// Titles
+@mixin type-title-md {
+  font-family: $font-sans;
+  font-size: $font-size-lg;
+  line-height: 24px;
+  font-weight: $font-weight-semibold;
+  color: colors.$color-text-primary;
+}
+
+@mixin type-title-sm {
+  font-family: $font-sans;
+  font-size: $font-size-md;
+  line-height: 20px;
+  font-weight: $font-weight-medium;
+  color: colors.$color-text-primary;
+}
+
+// Body
+@mixin type-body-sm {
+  font-family: $font-sans;
+  font-size: $font-size-sm;
+  line-height: 16px;
+  font-weight: $font-weight-regular;
+  color: colors.$color-text-secondary;
+}
+
+// Monospace
+@mixin type-mono-code {
+  font-family: $font-mono;
+  font-size: $font-size-sm;
+  line-height: 16px;
+  font-weight: $font-weight-regular;
+}
+
+// Eyebrow
+@mixin type-eyebrow {
+  font-family: $font-sans;
+  font-size: $font-size-xs;
+  line-height: 14px;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: colors.$color-text-muted;
+}

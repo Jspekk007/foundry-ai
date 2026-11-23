@@ -1,22 +1,21 @@
-
 .form {
   display: flex;
   align-items: flex-end;
-  gap: 0.75rem;
+  gap: var(--spacing-3);
 
-  padding: 0.75rem;
-  border: 1px solid var(--color-border-strong);
+  padding: var(--spacing-3);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
 
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal);
 
   &:focus-within {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(52 61 53 / 8%);
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px rgb(18 20 23 / 8%);
   }
 
   textarea {
@@ -26,14 +25,14 @@
     max-height: 12rem;
     resize: vertical;
 
-    padding: 0.625rem;
+    padding: var(--spacing-2);
     border: 0;
     outline: none;
     background: transparent;
 
-    color: var(--color-text);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-normal);
 
     &::placeholder {
       color: var(--color-text-muted);
@@ -46,21 +45,21 @@
 
   button {
     flex-shrink: 0;
-    min-height: 2.5rem;
-    padding: 0 1.125rem;
+    min-height: var(--control-height-lg);
+    padding: 0 var(--spacing-4);
 
     border: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-accent);
-    color: var(--color-accent-foreground);
+    border-radius: var(--radius-sm);
+    background: var(--color-action-primary);
+    color: var(--color-action-primary-foreground);
 
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
 
-    transition: background 150ms ease;
+    transition: background var(--transition-fast);
 
     &:hover:not(:disabled) {
-      background: var(--color-accent-hover);
+      background: var(--color-action-primary-hover);
     }
 
     &:disabled {
@@ -68,3 +67,4 @@
     }
   }
 }
+

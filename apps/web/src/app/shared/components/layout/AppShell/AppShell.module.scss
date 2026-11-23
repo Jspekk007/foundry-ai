@@ -1,0 +1,31 @@
+.appShell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+
+  min-height: 100dvh;
+  background: var(--color-background);
+}
+
+.mainArea {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-8);
+}
+
+@media (max-width: 768px) {
+  .appShell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content {
+    padding: var(--spacing-4);
+  }
+}

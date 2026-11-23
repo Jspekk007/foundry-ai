@@ -1,0 +1,74 @@
+
+// Canvas & backgrounds
+$color-canvas-default: #F8F9FA;
+$color-canvas-subtle: #F3F4F6;
+$color-canvas-sidebar: #FFFFFF;
+
+// Surfaces
+$color-surface-default: #FFFFFF;
+$color-surface-elevated: #FFFFFF;
+$color-surface-hover: #F9FAFB;
+$color-surface-selected: #F1F3F5;
+
+// Borders & dividers
+$color-border-subtle: #EAECEF;
+$color-border-divider: #F0F2F4;
+$color-border-focus: #121417;
+
+// Typography colors
+$color-text-primary: #121417;
+$color-text-secondary: #4A5568;
+$color-text-muted: #8C95A6;
+$color-text-inverse: #FFFFFF;
+
+// Brand
+$color-brand-primary: #121417;
+$color-brand-accent: #2563EB;
+
+// Status semantics
+$status-colors: (
+  'success': (
+    bg: #EAF8F0,
+    border: #D0F1DF,
+    text: #1B7F49
+  ),
+  'warning': (
+    bg: #FEF6E7,
+    border: #FDE4B8,
+    text: #B76E00
+  ),
+  'error': (
+    bg: #FEECEC,
+    border: #FDCBCB,
+    text: #D92D20
+  ),
+  'info': (
+    bg: #EEF4FF,
+    border: #D8E5FE,
+    text: #2970FF
+  )
+);
+
+// Stage & service accents
+$accent-colors: (
+  'lavender': (
+    bg: #F5F3FF,
+    border: #E9E5FF,
+    text: #6D28D9
+  ),
+  'mint': (
+    bg: #ECFDF5,
+    border: #D1FAE5,
+    text: #059669
+  ),
+  'sky': (
+    bg: #F0F9FF,
+    border: #E0F2FE,
+    text: #0284C7
+  ),
+  'peach': (
+    bg: #FFF7ED,
+    border: #FFEDD5,
+    text: #C2410C
+  )
+);
