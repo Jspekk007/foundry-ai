@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     trusted_hosts: list[str] = Field(default_factory=lambda: ["localhost", "127.0.0.1"])
     cors_origins: list[str] = Field(default_factory=list)
 
+    database_url: SecretStr
+
     generation_enabled: bool = False
     generation_api_key: SecretStr | None = None
     ollama_base_url: AnyHttpUrl | None = None
@@ -68,5 +70,4 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """Return one immutable settings instance per process."""
-
-    return Settings()
+    return Settings.model_validate({})
