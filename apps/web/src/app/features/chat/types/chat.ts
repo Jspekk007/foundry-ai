@@ -14,10 +14,17 @@ export interface ChatResponse {
   usage: ChatUsage | null;
 }
 
+export enum MessageRole {
+  USER = "user",
+  ASSISTANT = "assistant",
+  SYSTEM = "system",
+}
+
 export interface ChatMessage {
   id: string;
-  role: "user" | "assistant";
+  role: MessageRole;
   content: string;
+  creted_at: string;
   metadata?: {
     model_id: string;
     usage: ChatUsage | null;

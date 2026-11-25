@@ -3,7 +3,10 @@
 import { useState } from "react";
 
 import { sendMessage } from "../services/chat.service";
-import type { ChatMessage as ChatMessageType } from "../types/chat";
+import {
+  MessageRole,
+  type ChatMessage as ChatMessageType,
+} from "../types/chat";
 
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
@@ -22,8 +25,12 @@ export function Chat() {
 
     const userMessage: ChatMessageType = {
       id: crypto.randomUUID(),
-      role: "user",
+      role: MessageRole.USER,
       content: message,
+      creted_at: new Date().toLocaleTimeString("nl-NL", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
     setMessages((current) => [...current, userMessage]);
@@ -36,8 +43,12 @@ export function Chat() {
 
       const assistantMessage: ChatMessageType = {
         id: crypto.randomUUID(),
-        role: "assistant",
+        role: MessageRole.ASSISTANT,
         content: response.text,
+        creted_at: new Date().toLocaleTimeString("nl-NL", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
         metadata: {
           model_id: response.model_id,
           usage: response.usage,

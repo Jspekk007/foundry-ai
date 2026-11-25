@@ -323,6 +323,36 @@ export const Research: SvgIcon = (props) => (
   </DecorativeSvg>
 );
 
+export const AiBot: SvgIcon = (props) => (
+  <DecorativeSvg
+    {...props}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    viewBox="0 0 24 24"
+  >
+    {/* Antenna */}
+    <path d="M12 3v3" />
+    <path d="M10.5 3h3" />
+
+    {/* Head */}
+    <rect x="4" y="7" width="16" height="13" rx="4" />
+
+    {/* Eyes */}
+    <path d="M8.5 12h.01" strokeWidth="2.5" />
+    <path d="M15.5 12h.01" strokeWidth="2.5" />
+
+    {/* Mouth */}
+    <path d="M9 16h6" />
+
+    {/* Side details */}
+    <path d="M4 12H2.5" />
+    <path d="M21.5 12H20" />
+  </DecorativeSvg>
+);
+
 // Mapping
 export const Icons = {
   add: Add,
@@ -361,6 +391,7 @@ export const Icons = {
   "api-keys": ApiKeys,
   "team-settings": Settings,
   websets: PanelLeft,
+  aiBot: AiBot,
 } as const;
 
 export type IconName = keyof typeof Icons;

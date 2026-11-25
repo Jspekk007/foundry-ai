@@ -18,7 +18,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
       <div
         className={`${styles.header} ${isUser ? styles.userHeader : styles.assistantHeader}`}
       >
-        <Avatar />
+        <Avatar role={message.role} />
         <span className={styles.role}>{isUser ? "You" : "Foundry AI"}</span>
       </div>
 
@@ -29,6 +29,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
           {message.metadata.usage && (
             <span>{message.metadata.usage.total_tokens} tokens</span>
           )}
+          <span className={styles.timestamp}>{message.creted_at}</span>
         </div>
       )}
     </article>
