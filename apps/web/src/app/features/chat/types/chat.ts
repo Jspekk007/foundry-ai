@@ -30,3 +30,13 @@ export interface ChatMessage {
     usage: ChatUsage | null;
   };
 }
+
+export interface Conversation {
+  conversationId: string;
+  messages: ChatMessage[];
+  created_at: string;
+  megadata?: {
+    model_id: string;
+    usage: ChatUsage | null;
+  };
+}

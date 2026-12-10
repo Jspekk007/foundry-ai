@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,7 @@ class MessageRepository:
         role: MessageRole,
         content: str,
         model_id: str | None = None,
+        usage: dict[str, Any] | None = None,
     ) -> Message:
         message = Message(
             conversation_id=conversation_id,
@@ -30,7 +32,7 @@ class MessageRepository:
 
         return message
 
-    async def list_by_conversation(
+    async def get_by_conversation(
         self,
         conversation_id: uuid.UUID,
     ) -> list[Message]:

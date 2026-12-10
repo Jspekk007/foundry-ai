@@ -58,7 +58,7 @@ async def test_messages_are_returned_in_chronological_order(
 
     await db_session.flush()
 
-    messages = await message_repository.list_by_conversation(conversation.id)
+    messages = await message_repository.get_by_conversation(conversation.id)
 
     assert len(messages) == 2
     assert messages[0].content == "First message"

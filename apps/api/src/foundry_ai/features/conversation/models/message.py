@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     Enum,
@@ -12,11 +13,13 @@ from sqlalchemy import (
     Text,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from foundry_ai.core.database.base import Base
 from foundry_ai.features.conversation.models.message_role import MessageRole
+from foundry_ai.features.conversation.models.message_status import MessageStatus
 
 if TYPE_CHECKING:
     from foundry_ai.features.conversation.models.conversation import Conversation
@@ -34,6 +37,7 @@ class Message(Base):
             "ix_messages_conversation_created",
             "conversation_id",
             "created_at",
+            "id",
         ),
     )
 
@@ -71,9 +75,30 @@ class Message(Base):
         nullable=True,
     )
 
+    usage: Mapped[dict] = mapped_column(
+        JSON,
+        default=dict,
+        server_default=text("'{}'::json"),
+        nullable=False,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        server_default=func.now(),
+        server_default=func.clock_timestamp(),
+        nullable=False,
+    )
+
+    status: Mapped[MessageStatus] = mapped_column(
+        Enum(
+            MessageStatus,
+            name="message_status",
+            native_enum=False,
+            create_constraint=False,
+            values_callable=lambda enum: [member.value for member in enum],
+            length=20,
+        ),
+        default=MessageStatus.PENDING,
+        server_default=MessageStatus.PENDING.value,
         nullable=False,
     )
 

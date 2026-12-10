@@ -9,6 +9,23 @@ Run the local server from the repository root:
 ./apps/api/dev
 ```
 
+Apply pending database migrations to the database configured in `apps/api/.env`:
+
+```bash
+./apps/api/migrate
+```
+
+After changing SQLAlchemy models, generate a migration from `apps/api` and
+review the generated file before applying it:
+
+```bash
+# From apps/api:
+.venv/bin/uv run --locked --group dev alembic revision --autogenerate -m "describe the schema change"
+
+# From the repository root:
+./apps/api/migrate
+```
+
 Run quality checks:
 
 ```bash

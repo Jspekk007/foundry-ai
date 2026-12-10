@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { sendMessage } from "../services/chat.service";
 import {
+  Conversation,
   MessageRole,
   type ChatMessage as ChatMessageType,
 } from "../types/chat";
@@ -11,17 +12,21 @@ import {
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
 import styles from "./Chat.module.scss";
+import { ChatSidebar } from "./ChatSidebar";
 
 export function Chat() {
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit() {
+  const handleSubmit = async () => {
     const message = input.trim();
 
     if (!message || loading) return;
+
+    createNewConversation();
 
     const userMessage: ChatMessageType = {
       id: crypto.randomUUID(),
@@ -61,49 +66,73 @@ export function Chat() {
     } finally {
       setLoading(false);
     }
-  }
+  };
+
+  const createNewConversation = () => {
+    if ((!conversations && messages.length > 1) || loading) return;
+
+    const conversation: Conversation = {
+      conversationId: crypto.randomUUID(),
+      messages: messages,
+      created_at: new Date().toLocaleString("nl-NL", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+
+    setConversations((current) => [...current, conversation]);
+
+    console.log(conversations);
+  };
 
   return (
     <main className={styles.container}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>FOUNDRY AI</p>
-          <h1>Knowledge Assistant</h1>
-          <p>Ask questions and explore your knowledge base.</p>
-        </div>
-
-        <span className={styles.modelBadge}>Qwen3 8B</span>
-      </header>
-
-      <section className={styles.messages}>
-        {messages.length === 0 && (
-          <div className={styles.emptyState}>
-            <h2>What would you like to know?</h2>
-            <p>Ask a question to start a conversation with Foundry AI.</p>
+      <ChatSidebar />
+      <div className={styles.chatContainer}>
+        <header className={styles.header}>
+          <div>
+            <p className={styles.eyebrow}>FOUNDRY AI</p>
+            <h1>Knowledge Assistant</h1>
+            <p>Ask questions and explore your knowledge base.</p>
           </div>
-        )}
 
-        {messages.map((message) => (
-          <ChatMessage key={message.id} message={message} />
-        ))}
+          <span className={styles.modelBadge}>Qwen3 8B</span>
+        </header>
 
-        {loading && (
-          <div className={styles.loading}>Foundry AI is thinking...</div>
-        )}
+        <section className={styles.messages}>
+          {messages.length === 0 && (
+            <div className={styles.emptyState}>
+              <h2>What would you like to know?</h2>
+              <p>Ask a question to start a conversation with Foundry AI.</p>
+            </div>
+          )}
 
-        {error && <div className={styles.error}>{error}</div>}
-      </section>
+          {messages.map((message) => (
+            <ChatMessage key={message.id} message={message} />
+          ))}
 
-      <ChatInput
-        value={input}
-        loading={loading}
-        onChange={setInput}
-        onSubmit={handleSubmit}
-      />
+          {loading && (
+            <div className={styles.loading}>Foundry AI is thinking...</div>
+          )}
 
-      <footer className={styles.footer}>
-        AI-generated responses may be inaccurate. Verify important information.
-      </footer>
+          {error && <div className={styles.error}>{error}</div>}
+        </section>
+
+        <ChatInput
+          value={input}
+          loading={loading}
+          onChange={setInput}
+          onSubmit={handleSubmit}
+        />
+
+        <footer className={styles.footer}>
+          AI-generated responses may be inaccurate. Verify important
+          information.
+        </footer>
+      </div>
     </main>
   );
 }

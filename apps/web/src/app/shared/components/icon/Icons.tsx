@@ -353,6 +353,21 @@ export const AiBot: SvgIcon = (props) => (
   </DecorativeSvg>
 );
 
+export const Plus: SvgIcon = (props) => (
+  <DecorativeSvg
+    {...props}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    viewBox="0 0 24 24"
+  >
+    <path d="M12 5v14" />
+    <path d="M5 12h14" />
+  </DecorativeSvg>
+);
+
 // Mapping
 export const Icons = {
   add: Add,
@@ -392,6 +407,7 @@ export const Icons = {
   "team-settings": Settings,
   websets: PanelLeft,
   aiBot: AiBot,
+  plus: Plus,
 } as const;
 
 export type IconName = keyof typeof Icons;

@@ -1,4 +1,10 @@
 .container {
+  display: grid;
+  grid-template-columns: 1fr 5fr;
+  gap: 1rem;
+}
+
+.chatContainer {
   width: min(100% - 3rem, 860px);
   height: 100%;
   min-height: 0;

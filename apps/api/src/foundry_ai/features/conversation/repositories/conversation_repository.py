@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,14 +26,37 @@ class ConversationRepository:
 
         return result.scalar_one_or_none()
 
-    async def list_all(self) -> list[Conversation]:
-        statement = select(Conversation).order_by(
-            Conversation.updated_at.desc(), Conversation.id
+    async def get_all(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[Conversation]:
+        statement = (
+            select(Conversation)
+            .order_by(Conversation.updated_at.desc(), Conversation.id.asc())
+            .limit(limit)
+            .offset(offset)
         )
 
         result = await self.session.execute(statement)
 
         return list(result.scalars().all())
+
+    async def update_title(
+        self,
+        conversation: Conversation,
+        title: str,
+    ) -> Conversation:
+        conversation.title = title
+
+        await self.session.flush()
+
+        return conversation
+
+    async def touch(self, conversation: Conversation) -> None:
+        conversation.updated_at = datetime.now(UTC)
+
+        await self.session.flush()
 
     async def delete(self, conversation: Conversation) -> None:
         await self.session.delete(conversation)

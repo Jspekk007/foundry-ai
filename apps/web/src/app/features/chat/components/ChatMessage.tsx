@@ -1,6 +1,8 @@
 import { Avatar } from "@/app/shared/components/avatar/Avatar";
 import type { ChatMessage as ChatMessageType } from "../types/chat";
+import ReactMarkdown from "react-markdown";
 import styles from "./ChatMessage.module.scss";
+import remarkGfm from "remark-gfm";
 
 interface ChatMessageProps {
   message: ChatMessageType;
@@ -22,7 +24,9 @@ export function ChatMessage({ message }: ChatMessageProps) {
         <span className={styles.role}>{isUser ? "You" : "Foundry AI"}</span>
       </div>
 
-      <p className={styles.content}>{message.content}</p>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        {message.content}
+      </ReactMarkdown>
 
       {message.metadata && (
         <div className={styles.metadata}>

@@ -76,7 +76,7 @@ async def test_list_messages_by_conversation(
         content="Second message",
     )
 
-    messages = await message_repository.list_by_conversation(conversation.id)
+    messages = await message_repository.get_by_conversation(conversation.id)
 
     assert len(messages) == 2
     assert [message.content for message in messages] == [
@@ -91,7 +91,7 @@ async def test_list_messages_returns_empty_list_for_unknown_conversation(
 ) -> None:
     repository = MessageRepository(db_session)
 
-    messages = await repository.list_by_conversation(uuid.uuid4())
+    messages = await repository.get_by_conversation(uuid.uuid4())
 
     assert messages == []
 
@@ -117,7 +117,7 @@ async def test_messages_are_isolated_by_conversation(
         content="Second conversation",
     )
 
-    messages = await message_repository.list_by_conversation(first_conversation.id)
+    messages = await message_repository.get_by_conversation(first_conversation.id)
 
     assert len(messages) == 1
     assert messages[0].content == "First conversation"
