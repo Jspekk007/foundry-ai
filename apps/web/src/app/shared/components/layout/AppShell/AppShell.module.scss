@@ -2,7 +2,9 @@
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
 
-  min-height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
   background: var(--color-background);
 }
 
@@ -11,18 +13,21 @@
   flex-direction: column;
 
   min-width: 0;
-  min-height: 100dvh;
+  min-height: 0;
 }
 
 .content {
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: var(--spacing-8);
 }
 
 @media (max-width: 768px) {
   .appShell {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .content {

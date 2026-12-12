@@ -7,8 +7,8 @@ pgvector, Ollama, and AWS Bedrock.
 
 The implementation is being built in small steps. The API has a production
 quality service foundation: typed configuration, structured logs, RFC 9457
-errors, tests, a non-root container image, and a local Ollama generation
-endpoint. Persistence, grounded retrieval, Bedrock, and agent workflows are
+errors, tests, a non-root container image, and Ollama/NVIDIA NIM generation
+adapters. Persistence, grounded retrieval, Bedrock, and agent workflows are
 future steps.
 
 ## Repository layout
@@ -51,11 +51,15 @@ header. Liveness is available at /health/live. OpenAPI at /openapi.json, Swagger
 UI at /docs, and Prometheus metrics at /actuator/prometheus are enabled only
 when APP_ENV=local. Health endpoints do not expose dependency details.
 
-The readiness check covers application startup only and does not claim that
-Ollama is available. The generation endpoint requires a reachable Ollama
-instance and a model installed there. Its response explicitly says
-`grounding_status: "not_grounded"`: generated text has no source documents and
-must not be treated as a verified compliance answer.
+The readiness check covers application startup only and does not claim that a
+model provider is available. The generation endpoint uses Ollama by default;
+set `GENERATION_PROVIDER=nvidia`, `NVIDIA_API_KEY`, and `NVIDIA_MODEL` in
+`apps/api/.env` or the API process environment to use NVIDIA NIM. The exact
+model ID must be available in your NVIDIA API catalog. Prompts sent to NVIDIA
+leave your local environment, so do not use sensitive data unless approved.
+The response explicitly says `grounding_status: "not_grounded"`: generated
+text has no source documents and must not be treated as a verified compliance
+answer.
 
 Generate text by sending ordered chat messages:
 
@@ -67,8 +71,55 @@ curl -sS http://127.0.0.1:8000/api/v1/generations \
 
 Configure `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, and `OLLAMA_TIMEOUT_SECONDS` in
 `apps/api/.env` for your local Ollama instance. The API does not install or
-start Ollama or download a model. Run checks with `cd apps/api &&
-.venv/bin/python -m ruff check . && .venv/bin/python -m pytest`.
+start Ollama or download a model. For NVIDIA, configure `NVIDIA_API_KEY`,
+`NVIDIA_MODEL`, and optionally `NVIDIA_BASE_URL` and `NVIDIA_TIMEOUT_SECONDS`.
+The API does not load `.config/nvidia/agent.env` automatically. Run checks from
+`apps/api` with `.venv/bin/python -m ruff check .` and
+`.venv/bin/python -m pytest`.
+
+## Developer coding agent
+
+The repository includes an optional [OpenCode](https://opencode.ai/) setup that
+uses NVIDIA NIM's [Nemotron 3 Nano 30B A3B](https://build.nvidia.com/nvidia/nemotron-3-nano-30b-a3b)
+model for coding tasks. Install OpenCode with
+`brew install anomalyco/tap/opencode-v2`, make `NVIDIA_API_KEY` available in
+the shell environment, then run `opencode` from the repository root. The
+project config asks before shell commands and edits, blocks `git push`, and
+prevents reading or editing environment files. Use the `reviewer` subagent for
+read-only code reviews.
+
+OpenCode does not load `.config/nvidia/agent.env` automatically. Code and
+prompts sent to Nemotron are processed by NVIDIA's hosted service; check your
+account's API terms, limits, and billing, and do not send data you are not
+approved to share.
+
+### Claude Code VS Code extension
+
+NVIDIA's hosted API exposes this model through OpenAI-compatible chat
+completions, not Claude Code's Anthropic Messages protocol. This checkout uses
+LiteLLM as a local protocol gateway. Start it from the repository root and keep
+the terminal running:
+
+```sh
+python3 scripts/run_nvidia_claude_gateway.py
+```
+
+The launcher reads only `NVIDIA_API_KEY` from `.config/nvidia/agent.env`
+(without sourcing the file), sets it for LiteLLM, and binds the gateway to
+`127.0.0.1:4000`. It creates a separate random local gateway key with
+owner-only file permissions; Claude Code uses that key, never the NVIDIA key.
+On first launch, `uvx` installs the pinned LiteLLM proxy and its Python 3.11
+runtime in its cache; this does not add project dependencies. The ignored
+`.claude/settings.local.json` points Claude Code to that local gateway and
+selects its `nemotron` model alias. The gateway also accepts the prior full
+model IDs used by existing Claude Code sessions. Start a new Claude Code
+session after the gateway is ready. Stop the gateway with Ctrl-C when finished.
+
+The gateway translates Claude Code messages and tool calls to NVIDIA's chat
+completions API. Requests and workspace context still leave your machine for
+NVIDIA and may incur API charges; follow your account terms and do not send
+data you are not approved to share. The proxy listens only on localhost and
+the NVIDIA key is not passed to Claude Code.
 
 ## Container
 
