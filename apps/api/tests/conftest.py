@@ -25,7 +25,7 @@ if not TEST_DATABASE_URL:
 
 
 @pytest_asyncio.fixture
-async def db_session() -> AsyncGenerator[AsyncSession, None]:
+async def db_session() -> AsyncGenerator[AsyncSession]:
     """Provide a database session isolated by an outer transaction."""
 
     engine = create_async_engine(
