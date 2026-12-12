@@ -26,6 +26,7 @@ dev = [
   "bandit>=1.9.4",
   "debugpy>=1.8.22",
   "httpx>=0.28,<0.29",
+  "pyright>=1.1.414",
   "pytest>=9.0,<9.1",
   "pytest-asyncio>=1.5.0",
   "ruff>=0.15,<0.16",
