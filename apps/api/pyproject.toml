@@ -23,6 +23,7 @@ dependencies = [
 [dependency-groups]
 dev = [
   "alembic>=1.20.1",
+  "bandit>=1.9.4",
   "debugpy>=1.8.22",
   "httpx>=0.28,<0.29",
   "pytest>=9.0,<9.1",
