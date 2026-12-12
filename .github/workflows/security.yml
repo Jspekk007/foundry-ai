@@ -79,4 +79,4 @@ jobs:
         uses: trufflesecurity/trufflehog@main
         with:
           path: ./
-          extra_args: --json --no-fail
+          extra_args: --json
