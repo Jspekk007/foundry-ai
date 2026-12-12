@@ -27,11 +27,18 @@ class Settings(BaseSettings):
     trusted_hosts: list[str] = Field(default_factory=lambda: ["localhost", "127.0.0.1"])
     cors_origins: list[str] = Field(default_factory=list)
 
+    database_url: SecretStr
+
     generation_enabled: bool = False
+    generation_provider: Literal["ollama", "nvidia"] = "ollama"
     generation_api_key: SecretStr | None = None
     ollama_base_url: AnyHttpUrl | None = None
     ollama_model: str | None = Field(default=None, min_length=1)
     ollama_timeout_seconds: int = Field(default=120, ge=1, le=600)
+    nvidia_api_key: SecretStr | None = Field(default=None, min_length=1)
+    nvidia_base_url: AnyHttpUrl = AnyHttpUrl("https://integrate.api.nvidia.com/v1")
+    nvidia_model: str | None = Field(default=None, min_length=1)
+    nvidia_timeout_seconds: int = Field(default=120, ge=1, le=600)
 
     @field_validator("trusted_hosts", "cors_origins")
     @classmethod
@@ -42,13 +49,21 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_runtime_boundaries(self) -> "Settings":
-        if self.generation_enabled and (
-            self.ollama_base_url is None or self.ollama_model is None
-        ):
-            raise ValueError(
-                "OLLAMA_BASE_URL and OLLAMA_MODEL are required when "
-                "GENERATION_ENABLED=true."
-            )
+        if self.generation_enabled:
+            if self.generation_provider == "ollama" and (
+                self.ollama_base_url is None or self.ollama_model is None
+            ):
+                raise ValueError(
+                    "OLLAMA_BASE_URL and OLLAMA_MODEL are required when "
+                    "GENERATION_PROVIDER=ollama and GENERATION_ENABLED=true."
+                )
+            if self.generation_provider == "nvidia" and (
+                self.nvidia_api_key is None or self.nvidia_model is None
+            ):
+                raise ValueError(
+                    "NVIDIA_API_KEY and NVIDIA_MODEL are required when "
+                    "GENERATION_PROVIDER=nvidia and GENERATION_ENABLED=true."
+                )
         if (
             self.app_env == "production"
             and self.generation_enabled
@@ -68,5 +83,4 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """Return one immutable settings instance per process."""
-
-    return Settings()
+    return Settings.model_validate({})

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "build",
+  "model": "nvidia-nim/nemotron-3-nano-30b-a3b",
+  "providers": {
+    "nvidia-nim": {
+      "name": "NVIDIA NIM",
+      "env": ["NVIDIA_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+      },
+      "models": {
+        "nemotron-3-nano-30b-a3b": {
+          "name": "Nemotron 3 Nano 30B A3B",
+          "modelID": "nvidia/nemotron-3-nano-30b-a3b",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"],
+          },
+          "limit": {
+            "context": 128000,
+            "input": 128000,
+            "output": 32000,
+          },
+        },
+      },
+    },
+  },
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    {
+      "action": "read",
+      "resource": ".config/nvidia/agent.env",
+      "effect": "deny",
+    },
+    {
+      "action": "edit",
+      "resource": ".config/nvidia/agent.env",
+      "effect": "deny",
+    },
+  ],
+}
