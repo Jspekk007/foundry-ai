@@ -41,11 +41,14 @@ export const Button: React.FC<ButtonProps> = ({
   const leftIconNode =
     iconLeft ?? (icon ? <Icon icon={icon} variant={iconVariant} /> : null);
 
+  const rightIconNode =
+    iconRight ?? (icon ? <Icon icon={icon} variant={iconVariant} /> : null);
+
   const content = (
     <span className={styles.content}>
       {leftIconNode}
       {children}
-      {iconRight}
+      {rightIconNode}
     </span>
   );
 

@@ -1,12 +1,38 @@
 {
-  "java.compile.nullAnalysis.mode": "automatic",
-  "java.configuration.updateBuildConfiguration": "automatic",
   "python.terminal.useEnvFile": true,
   "python.defaultInterpreterPath": "apps/api/.venv/bin/python",
+
   "files.exclude": {
     "**/__pycache__": true,
     "**/.pytest_cache": true,
     "**/.ruff_cache": true,
     "**/.uv-cache": true
-  }
+  },
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": false,
+    "strings": true
+  },
+  "editor.suggestOnTriggerCharacters": true,
+  "editor.inlineSuggest.enabled": true,
+  "editor.quickSuggestionsDelay": 2,
+  "editor.parameterHints.enabled": true,
+  "editor.suggestSelection": "first",
+
+  "js/ts.suggest.autoImports": true,
+
+  "python.analysis.autoImportCompletions": true,
+  "python.testing.pytestArgs": ["."],
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": true
 }
