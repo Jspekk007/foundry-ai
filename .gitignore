@@ -13,6 +13,9 @@ dist/
 .env
 .env.*
 !.env.example
+.config/nvidia/agent.env
+.config/nvidia/claude-gateway.key
 
 # Local tool and editor state
 .DS_Store
+.claude/settings.local.json

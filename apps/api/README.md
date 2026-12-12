@@ -1,12 +1,30 @@
 # Foundry AI API
 
-This is the FastAPI backend for Foundry AI. It runs locally with Ollama and is
-organized by feature under `src/foundry_ai/features`.
+This is the FastAPI backend for Foundry AI. It supports local Ollama and
+NVIDIA's OpenAI-compatible cloud API, and is organized by feature under
+`src/foundry_ai/features`.
 
 Run the local server from the repository root:
 
 ```bash
 ./apps/api/dev
+```
+
+Apply pending database migrations to the database configured in `apps/api/.env`:
+
+```bash
+./apps/api/migrate
+```
+
+After changing SQLAlchemy models, generate a migration from `apps/api` and
+review the generated file before applying it:
+
+```bash
+# From apps/api:
+.venv/bin/uv run --locked --group dev alembic revision --autogenerate -m "describe the schema change"
+
+# From the repository root:
+./apps/api/migrate
 ```
 
 Run quality checks:
@@ -27,6 +45,15 @@ runtime dependencies with:
 The generation endpoint is intentionally local-only until the product has
 identity and authorization. It returns generated text marked `not_grounded`;
 it is not a document-backed or compliance-safe answer.
+
+Ollama is selected by default. To use NVIDIA NIM, set
+`GENERATION_PROVIDER=nvidia`, `NVIDIA_API_KEY`, and `NVIDIA_MODEL` in the API
+process environment or `apps/api/.env`. The model value must match an
+available ID in your NVIDIA API catalog; `NVIDIA_BASE_URL` defaults to
+`https://integrate.api.nvidia.com/v1`. The API reads `apps/api/.env` and
+process environment variables; it does not load `.config/nvidia/agent.env`
+itself. NVIDIA receives the prompts sent to the generation endpoint, so use
+only data approved for that external service.
 
 ## Postman
 
