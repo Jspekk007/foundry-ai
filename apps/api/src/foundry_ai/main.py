@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from foundry_ai.core.config import Settings, get_settings
 from foundry_ai.core.database.engine import create_db_session_factory
 from foundry_ai.core.logging import configure_logging
+from foundry_ai.features.generation.nvidia import NvidiaLanguageModel
 from foundry_ai.features.generation.ollama import OllamaLanguageModel
 from foundry_ai.features.generation.ports import LanguageModel
 from foundry_ai.features.generation.router import router as generation_router
@@ -31,11 +32,27 @@ def create_app(
     configure_logging(app_settings.log_level)
 
     if app_settings.generation_enabled and language_model is None:
-        language_model = OllamaLanguageModel(
-            base_url=str(app_settings.ollama_base_url),
-            model_id=app_settings.ollama_model or "",
-            timeout_seconds=app_settings.ollama_timeout_seconds,
-        )
+        if app_settings.generation_provider == "nvidia":
+            nvidia_api_key = app_settings.nvidia_api_key
+            nvidia_model = app_settings.nvidia_model
+            if nvidia_api_key is None or nvidia_model is None:
+                raise ValueError("NVIDIA model configuration was not validated.")
+            language_model = NvidiaLanguageModel(
+                api_key=nvidia_api_key,
+                base_url=str(app_settings.nvidia_base_url),
+                model_id=nvidia_model,
+                timeout_seconds=app_settings.nvidia_timeout_seconds,
+            )
+        else:
+            ollama_base_url = app_settings.ollama_base_url
+            ollama_model = app_settings.ollama_model
+            if ollama_base_url is None or ollama_model is None:
+                raise ValueError("Ollama model configuration was not validated.")
+            language_model = OllamaLanguageModel(
+                base_url=str(ollama_base_url),
+                model_id=ollama_model,
+                timeout_seconds=app_settings.ollama_timeout_seconds,
+            )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncGenerator[None]:

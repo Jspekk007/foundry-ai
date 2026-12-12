@@ -12,8 +12,9 @@ load_dotenv(find_dotenv(".env.test", usecwd=True))
 
 def _get_test_database_url() -> str:
     url = os.getenv("TEST_DATABASE_URL")
-    if url is None:
+    if not url:
         raise RuntimeError("TEST_DATABASE_URL must be set")
+
     return url
 
 
@@ -31,9 +32,9 @@ async def db_session() -> AsyncGenerator[AsyncSession]:
         TEST_DATABASE_URL,
         pool_pre_ping=True,
     )
-
-    async with engine.connect() as connection:
-        transaction = await connection.begin()
+    try:
+        async with engine.connect() as connection:
+            transaction = await connection.begin()
 
         session = AsyncSession(
             bind=connection,
@@ -47,4 +48,5 @@ async def db_session() -> AsyncGenerator[AsyncSession]:
             await session.close()
             await transaction.rollback()
 
-    await engine.dispose()
+    finally:
+        await engine.dispose()

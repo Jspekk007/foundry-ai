@@ -6,10 +6,10 @@ The backend is one FastAPI deployment and a modular monolith. It has typed
 configuration, request IDs, structured JSON logs, RFC 9457 errors, health
 endpoints, a non-root container, and automated lint and HTTP-contract tests.
 
-The current product capability is local, non-streaming text generation. It is
-explicitly ungrounded: it has no retrieval or citations and must not be used as
-a compliance answer. Persistence, documents, retrieval, streaming, agents, and
-external actions are not implemented.
+The current product capability is non-streaming text generation through local
+Ollama or NVIDIA NIM. It is explicitly ungrounded: it has no retrieval or
+citations and must not be used as a compliance answer. Persistence, documents,
+retrieval, streaming, agents, and external actions are not implemented.
 
 ## Source layout
 
@@ -24,7 +24,8 @@ apps/api/
 │   │       ├── contracts.py      # provider-neutral values
 │   │       ├── ports.py          # outbound model port
 │   │       ├── service.py        # application use case
-│   │       ├── ollama.py         # LangChain/Ollama adapter
+│       │       ├── ollama.py         # LangChain/Ollama adapter
+│       │       ├── nvidia.py         # LangChain/NVIDIA NIM adapter
 │   │       └── router.py         # HTTP request and response boundary
 │   └── main.py                   # composition root
 └── tests/                        # black-box HTTP and feature tests
@@ -45,13 +46,13 @@ contracts or events.
 
 ```text
 Next.js → POST /api/v1/generations → generation router → GenerateText service
-       → LanguageModel port → LangChain ChatOllama → local Ollama
+       → LanguageModel port → provider adapter → local Ollama or NVIDIA NIM
 ```
 
 The HTTP router validates untrusted input and converts it into a feature
-command. The service depends on the `LanguageModel` port. The Ollama adapter is
-the only location that imports LangChain and provider types. The response is
-converted back to an HTTP DTO at the router boundary.
+command. The service depends on the `LanguageModel` port. Provider adapters
+encapsulate LangChain and provider-specific types. The response is converted
+back to an HTTP DTO at the router boundary.
 
 ## Runtime boundaries
 
@@ -62,12 +63,14 @@ converted back to an HTTP DTO at the router boundary.
 - `X-Request-ID` is accepted when valid or generated and returned on every HTTP
   response. Logs contain only route and request metadata.
 - OpenAPI, Swagger UI, and Prometheus metrics exist only in `APP_ENV=local`.
-- Generation is disabled by default. In production it requires an explicit
-  enablement flag, configured Ollama values, and `GENERATION_API_KEY`. This is
-  a deployment safeguard, not a substitute for product identity and
-  authorization.
+- Generation is disabled by default. Ollama remains the default provider;
+  NVIDIA NIM can be selected explicitly. In production, generation requires
+  an enablement flag, the selected provider's configuration, and
+  `GENERATION_API_KEY`. This is a deployment safeguard, not a substitute for
+  product identity and authorization.
 - The readiness endpoint confirms application startup only. It does not probe
-  Ollama, reveal dependency state, or claim that a model is available.
+  the selected model provider, reveal dependency state, or claim that a model
+  is available.
 
 ## What production-ready means here
 
