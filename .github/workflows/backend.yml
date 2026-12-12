@@ -94,16 +94,20 @@ jobs:
       - name: Run database migrations
         run: |
           export DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
+          export APP_ENV=test
           uv run alembic upgrade head
         env:
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test
+          APP_ENV: test
 
       - name: Run tests with coverage
         run: |
           export DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
+          export APP_ENV=test
           uv run pytest --cov=src/foundry_ai --cov-report=xml --cov-report=term-missing
         env:
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test
+          APP_ENV: test
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
