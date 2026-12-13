@@ -1,0 +1,17 @@
+{
+  "apiKeyHelper": "python3 scripts/run_nvidia_claude_gateway.py --print-proxy-key",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://127.0.0.1:4000",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION": "nemotron",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "nemotron",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "nemotron",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "nemotron",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "nemotron"
+  },
+  "model": "nemotron",
+  "permissions": {
+    "allow": [
+      "Bash(uv run *)"
+    ]
+  }
+}

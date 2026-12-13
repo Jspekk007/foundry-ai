@@ -1,0 +1,339 @@
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+  packages: read
+
+env:
+  NODE_VERSION: "22"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  # ===========================================
+  # SECURITY SCANS (run first, fail fast)
+  # ===========================================
+  security-sast:
+    name: SAST - CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: +security-and-quality
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  security-dependencies:
+    name: Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "CRITICAL,HIGH,MEDIUM"
+          ignore-unfixed: true
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: "trivy-results.sarif"
+
+  security-secrets:
+    name: Secrets Detection
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD
+          extra_args: --fail --json
+
+  # ===========================================
+  # BACKEND (FastAPI) PIPELINE
+  # ===========================================
+  backend-lint:
+    name: Backend - Lint & Format
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.10.12
+
+      - name: Install dependencies
+        run: uv sync --locked --group dev
+
+      - name: Run Ruff lint
+        run: uv run ruff check src tests
+
+      - name: Run Ruff format check
+        run: uv run ruff format --check src tests
+
+      - name: Run pyright type check
+        run: uv run pyright src tests
+
+  backend-test:
+    name: Backend - Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: foundry_test
+        ports: 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U test -d foundry_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.10.12
+
+      - name: Install dependencies
+        run: uv sync --locked --group dev
+
+      - name: Run database migrations
+        run: |
+          export DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
+          uv run alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test
+
+      - name: Run tests with coverage
+        run: |
+          export DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
+          uv run pytest --cov=src/foundry_ai --cov-report=xml --cov-report=term-missing
+        env:
+          DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          files: ./apps/api/coverage.xml
+          flags: backend
+          fail_ci_if_error: false
+
+  backend-build:
+    name: Backend - Build Docker Image
+    runs-on: ubuntu-latest
+    needs: [backend-lint, backend-test]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          tags: foundry-ai-api:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ===========================================
+  # FRONTEND (Next.js) PIPELINE
+  # ===========================================
+  frontend-lint:
+    name: Frontend - Lint & Type Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+
+      - name: Install pnpm
+        run: corepack enable pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run ESLint
+        run: pnpm lint
+
+      - name: Run TypeScript type check
+        run: pnpm tsc --noEmit
+
+  frontend-test:
+    name: Frontend - Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+
+      - name: Install pnpm
+        run: corepack enable pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        run: pnpm test --if-present
+
+      - name: Run build
+        run: pnpm build
+
+  frontend-build:
+    name: Frontend - Build Docker Image
+    runs-on: ubuntu-latest
+    needs: [frontend-lint, frontend-test]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Web Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          tags: foundry-ai-web:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ===========================================
+  # INFRASTRUCTURE VALIDATION
+  # ===========================================
+  infra-validate:
+    name: Infrastructure - Validate Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate docker-compose.yml
+        run: |
+          docker compose -f infrastructure/docker/docker-compose.yml config --quiet
+
+      - name: Validate Dockerfiles syntax
+        run: |
+          docker build --no-cache -f apps/api/Dockerfile -t api-syntax-check . --target builder 2>&1 | head -20
+          docker build --no-cache -f apps/web/Dockerfile -t web-syntax-check . --target builder 2>&1 | head -20
+
+  # ===========================================
+  # FINAL GATE
+  # ===========================================
+  ci-success:
+    name: CI Pipeline Success
+    runs-on: ubuntu-latest
+    needs:
+      - security-sast
+      - security-dependencies
+      - security-secrets
+      - backend-lint
+      - backend-test
+      - backend-build
+      - frontend-lint
+      - frontend-test
+      - frontend-build
+      - infra-validate
+    if: always()
+    steps:
+      - name: Check all jobs passed
+        run: |
+          if [[ "${{ needs.security-sast.result }}" != "success" ]] ||
+             [[ "${{ needs.security-dependencies.result }}" != "success" ]] ||
+             [[ "${{ needs.security-secrets.result }}" != "success" ]] ||
+             [[ "${{ needs.backend-lint.result }}" != "success" ]] ||
+             [[ "${{ needs.backend-test.result }}" != "success" ]] ||
+             [[ "${{ needs.backend-build.result }}" != "success" ]] ||
+             [[ "${{ needs.frontend-lint.result }}" != "success" ]] ||
+             [[ "${{ needs.frontend-test.result }}" != "success" ]] ||
+             [[ "${{ needs.frontend-build.result }}" != "success" ]] ||
+             [[ "${{ needs.infra-validate.result }}" != "success" ]]; then
+            echo "::error::One or more required jobs failed"
+            exit 1
+          fi
+          echo "All CI checks passed!"

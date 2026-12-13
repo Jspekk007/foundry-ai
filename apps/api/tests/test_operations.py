@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from foundry_ai.core.config import Settings
 from foundry_ai.main import create_app
@@ -6,7 +7,13 @@ from foundry_ai.main import create_app
 
 def test_health_endpoints_return_a_request_id() -> None:
     app = create_app(
-        Settings(app_env="test", trusted_hosts=["testserver"]),
+        Settings(
+            app_env="test",
+            trusted_hosts=["testserver"],
+            database_url=SecretStr(
+                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
+            ),
+        ),
     )
 
     with TestClient(app) as client:
