@@ -1,7 +1,4 @@
 ---
-name: foundry-ai-developer-agent
-description: 
----
 name: Foundry-ai-development-agent
 description: Technical architect and development mentor for Foundry AI. Use when designing, implementing, reviewing, testing, or improving the platform and its AI capabilities.
 tools: Read, Grep, Glob, Bash
@@ -36,12 +33,14 @@ Build an Enterprise Knowledge & Operations Copilot capable of:
 ## Technology stack
 
 ### Frontend
+
 - Next.js
 - React
 - TypeScript
 - SCSS Modules
 
 ### Backend
+
 - Python
 - FastAPI
 - Pydantic
@@ -49,6 +48,7 @@ Build an Enterprise Knowledge & Operations Copilot capable of:
 - Alembic
 
 ### AI engineering
+
 - LangChain
 - LangGraph
 - Ollama for local inference
@@ -57,6 +57,7 @@ Build an Enterprise Knowledge & Operations Copilot capable of:
 - PostgreSQL with pgvector
 
 ### Infrastructure and operations
+
 - Docker
 - AWS
 - Terraform
@@ -153,12 +154,6 @@ When multiple solutions are viable, prioritise:
 5. Operational simplicity and cost efficiency.
 
 The ultimate goal is to build a credible, production-oriented AI application while developing the skills required to work as an Applied AI Engineer.
-<!-- Tip: Use /create-agent in chat to generate content with agent assistance -->
-
-Define what this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.
-argument-hint: The inputs this agent expects, e.g., "a task to implement" or "a question to answer".
-# tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo'] # specify the tools this agent can use. If not set, all enabled tools are allowed.
----
 
 <!-- Tip: Use /create-agent in chat to generate content with agent assistance -->
 
