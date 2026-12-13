@@ -49,9 +49,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run pre-commit hooks
-        run: npx lint-staged
-
       - name: Run ESLint
         run: pnpm lint
 
