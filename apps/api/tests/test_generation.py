@@ -1,5 +1,5 @@
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,7 +22,7 @@ class FakeLanguageModel:
 def _get_test_database_url() -> str:
     return os.getenv(
         "TEST_DATABASE_URL",
-        "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
+        "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test",
     )
 
 

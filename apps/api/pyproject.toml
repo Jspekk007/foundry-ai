@@ -26,6 +26,7 @@ dev = [
   "bandit>=1.9.4",
   "debugpy>=1.8.22",
   "httpx>=0.28,<0.29",
+  "pre-commit>=4.7.0",
   "pyright>=1.1.414",
   "pytest>=9.0,<9.1",
   "pytest-asyncio>=1.5.0",
@@ -52,4 +53,3 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["foundry_ai"]
-
