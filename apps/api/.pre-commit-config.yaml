@@ -1,0 +1,32 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.0
+    hooks:
+      - id: ruff
+        args: [--fix]
+        exclude: ^apps/api/migrations/
+      - id: ruff-format
+        exclude: ^apps/api/migrations/
+
+  - repo: local
+    hooks:
+      - id: pyright
+        name: pyright
+        entry: uv run pyright
+        language: system
+        types: [python]
+        pass_filenames: false
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^apps/web/.*\.scss$|^apps/web/public/.*\.svg$|^\.husky/|^node_modules/|^\.config/|^apps/api/migrations/
+      - id: end-of-file-fixer
+        exclude: ^apps/web/.*\.scss$|^apps/web/public/.*\.svg$|^\.husky/|^node_modules/|^\.config/|^\.dockerignore$|^\.github/.*\.yml$|^infrastructure/|^scripts/|^\.vscode/|^apps/api/migrations/|^apps/web/Dockerfile$|^apps/web/env\.example$|^apps/web/\.lintstagedrc$|^apps/api/\.pre-commit-config\.yaml$
+      - id: check-yaml
+        exclude: ^apps/web/pnpm-lock\.yaml$
+      - id: check-toml
+      - id: check-json
+        exclude: ^apps/web/tsconfig\.json$
+      - id: check-merge-conflict
