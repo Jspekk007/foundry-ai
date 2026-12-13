@@ -21,7 +21,7 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^apps/web/.*\.scss$|^apps/web/public/.*\.svg$|^\.husky/|^node_modules/|^\.config/
+        exclude: ^apps/web/.*\.scss$|^apps/web/public/.*\.svg$|^\.husky/|^node_modules/|^\.config/|^apps/api/migrations/
       - id: end-of-file-fixer
         exclude: ^apps/web/.*\.scss$|^apps/web/public/.*\.svg$|^\.husky/|^node_modules/|^\.config/|^\.dockerignore$|^\.github/.*\.yml$|^infrastructure/|^scripts/|^\.vscode/|^apps/api/migrations/|^apps/web/Dockerfile$|^apps/web/env\.example$|^apps/web/\.lintstagedrc$|^apps/api/\.pre-commit-config\.yaml$
       - id: check-yaml
