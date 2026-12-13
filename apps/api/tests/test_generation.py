@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
+from pydantic import AnyHttpUrl, SecretStr, ValidationError
 
 from foundry_ai.core.config import Settings
 from foundry_ai.features.generation.contracts import (
@@ -24,8 +24,11 @@ def test_generation_response_is_explicitly_ungrounded() -> None:
             app_env="test",
             trusted_hosts=["testserver"],
             generation_enabled=True,
-            ollama_base_url="http://localhost:11434",
+            ollama_base_url=AnyHttpUrl("http://localhost:11434"),
             ollama_model="test-model",
+            database_url=SecretStr(
+                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
+            ),
         ),
         FakeLanguageModel(),
     )
@@ -47,8 +50,11 @@ def test_generation_requires_a_user_message() -> None:
             app_env="test",
             trusted_hosts=["testserver"],
             generation_enabled=True,
-            ollama_base_url="http://localhost:11434",
+            ollama_base_url=AnyHttpUrl("http://localhost:11434"),
             ollama_model="test-model",
+            database_url=SecretStr(
+                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
+            ),
         ),
         FakeLanguageModel(),
     )
@@ -68,6 +74,9 @@ def test_production_generation_requires_an_api_key() -> None:
         Settings(
             app_env="production",
             generation_enabled=True,
-            ollama_base_url="http://localhost:11434",
+            ollama_base_url=AnyHttpUrl("http://localhost:11434"),
             ollama_model="test-model",
+            database_url=SecretStr(
+                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
+            ),
         )
