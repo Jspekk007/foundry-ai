@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass
 
 import pytest
@@ -18,6 +19,13 @@ class FakeLanguageModel:
         return GeneratedText(text="Generated answer", model_id="test-model")
 
 
+def _get_test_database_url() -> str:
+    return os.getenv(
+        "TEST_DATABASE_URL",
+        "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test",
+    )
+
+
 def test_generation_response_is_explicitly_ungrounded() -> None:
     app = create_app(
         Settings(
@@ -26,9 +34,7 @@ def test_generation_response_is_explicitly_ungrounded() -> None:
             generation_enabled=True,
             ollama_base_url=AnyHttpUrl("http://localhost:11434"),
             ollama_model="test-model",
-            database_url=SecretStr(
-                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
-            ),
+            database_url=SecretStr(_get_test_database_url()),
         ),
         FakeLanguageModel(),
     )
@@ -52,9 +58,7 @@ def test_generation_requires_a_user_message() -> None:
             generation_enabled=True,
             ollama_base_url=AnyHttpUrl("http://localhost:11434"),
             ollama_model="test-model",
-            database_url=SecretStr(
-                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
-            ),
+            database_url=SecretStr(_get_test_database_url()),
         ),
         FakeLanguageModel(),
     )
@@ -76,7 +80,5 @@ def test_production_generation_requires_an_api_key() -> None:
             generation_enabled=True,
             ollama_base_url=AnyHttpUrl("http://localhost:11434"),
             ollama_model="test-model",
-            database_url=SecretStr(
-                "postgresql+asyncpg://foundry:foundry-local@localhost:5432/foundry_test"
-            ),
+            database_url=SecretStr(_get_test_database_url()),
         )
