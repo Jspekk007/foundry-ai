@@ -6,6 +6,7 @@ Run with:
     uv run pytest tests/features/knowledge/test_ingestion.py
 """
 
+import importlib
 import json
 import subprocess
 import sys
@@ -35,7 +36,7 @@ class TestIngestion(unittest.TestCase):
         )
         # Create a tiny excel file using pandas if available
         try:
-            import pandas as pd
+            pd = importlib.import_module("pandas")
 
             df = pd.DataFrame({"col1": [1, 2], "col2": ["a", "b"]})
             excel_path = self.dir_path / "data.xlsx"
@@ -116,7 +117,7 @@ class TestIngestion(unittest.TestCase):
             if data["metadata"]["file_type"] == "json":
                 json_line = data
                 break
-        self.assertIsNotNone(json_line, "JSON file metadata not found")
+        assert json_line is not None, "JSON file metadata not found"
         self.assertIn("key", json_line["content"])
         self.assertIn("email", json_line["content"])
         # The email value may be redacted, so just ensure the key exists.

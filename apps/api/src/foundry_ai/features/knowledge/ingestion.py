@@ -11,6 +11,7 @@ redacts PII, and writes one JSON line per document to <output_jsonl>.
 """
 
 import argparse
+import importlib
 import json
 import re
 import sys
@@ -49,7 +50,7 @@ def parse_csv(file_path: Path) -> str:
 
 def parse_excel(file_path: Path) -> str:
     """Read Excel file using pandas; return stringified sheets."""
-    import pandas as pd
+    pd = importlib.import_module("pandas")
 
     try:
         dfs = pd.read_excel(file_path, sheet_name=None)
@@ -80,7 +81,7 @@ def parse_json(file_path: Path) -> str:
 def parse_pdf(file_path: Path) -> str:
     """Simple PDF text extraction using pdfplumber (if installed)."""
     try:
-        import pdfplumber
+        pdfplumber = importlib.import_module("pdfplumber")
 
         text = ""
         with pdfplumber.open(file_path) as pdf:
