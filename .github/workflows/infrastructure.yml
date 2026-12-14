@@ -32,10 +32,8 @@ jobs:
         run: |
           docker compose -f infrastructure/docker/docker-compose.yml config --quiet
 
-      - name: Validate API Dockerfile syntax
-        run: |
-          docker build --no-cache -f apps/api/Dockerfile -t api-syntax-check . --target builder 2>&1 | head -20
+      - name: Validate API Dockerfile
+        run: docker build --check -f apps/api/Dockerfile .
 
-      - name: Validate Web Dockerfile syntax
-        run: |
-          docker build --no-cache -f apps/web/Dockerfile -t web-syntax-check . --target builder 2>&1 | head -20
+      - name: Validate Web Dockerfile
+        run: docker build --check -f apps/web/Dockerfile .
