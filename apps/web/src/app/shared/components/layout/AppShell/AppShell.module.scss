@@ -1,6 +1,6 @@
 .appShell {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: clamp(132px, 17vw, 220px) minmax(0, 1fr);
 
   grid-template-rows: minmax(0, 1fr);
   height: 100dvh;
@@ -21,16 +21,11 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: var(--spacing-8);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .appShell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .content {
-    padding: var(--spacing-4);
   }
 }

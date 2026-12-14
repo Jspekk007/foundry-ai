@@ -1,8 +1,8 @@
 from datetime import datetime
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import UUID
 
 from foundry_ai.features.conversation.models.message_role import MessageRole
 from foundry_ai.features.conversation.models.message_status import MessageStatus
