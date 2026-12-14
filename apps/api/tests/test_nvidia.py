@@ -3,6 +3,7 @@ from typing import Any, ClassVar
 
 import pytest
 from pydantic import SecretStr, ValidationError
+from pydantic_settings import SettingsConfigDict
 
 from foundry_ai.core.config import Settings
 from foundry_ai.features.generation.contracts import (
@@ -13,6 +14,17 @@ from foundry_ai.features.generation.contracts import (
 from foundry_ai.features.generation.nvidia import NvidiaLanguageModel
 from foundry_ai.features.generation.service import GenerateText
 from foundry_ai.main import create_app
+
+
+class EnvFreeSettings(Settings):
+    """Settings built from explicit values, without reading a developer .env file."""
+
+    model_config = SettingsConfigDict(
+        env_file=None,
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
 
 
 class FakeChatOpenAI:
@@ -78,12 +90,10 @@ async def test_nvidia_adapter_uses_openai_compatible_chat_api(
 
 
 def test_nvidia_provider_requires_key_and_model() -> None:
-    # Create Settings without loading .env file by using _env_file=None
     with pytest.raises(
         ValidationError, match="NVIDIA_API_KEY and NVIDIA_MODEL are required"
     ):
-        Settings(
-            _env_file=None,  # Don't load .env file
+        EnvFreeSettings(
             app_env="test",
             generation_enabled=True,
             generation_provider="nvidia",
@@ -95,8 +105,7 @@ def test_nvidia_provider_requires_key_and_model() -> None:
 
 def test_nvidia_provider_rejects_an_empty_api_key() -> None:
     with pytest.raises(ValidationError, match="nvidia_api_key"):
-        Settings(
-            _env_file=None,
+        EnvFreeSettings(
             app_env="test",
             generation_enabled=True,
             generation_provider="nvidia",
@@ -113,8 +122,7 @@ def test_nvidia_api_key_is_read_from_process_environment(
 ) -> None:
     monkeypatch.setenv("NVIDIA_API_KEY", "test-key")
 
-    settings = Settings(
-        _env_file=None,
+    settings = EnvFreeSettings(
         app_env="test",
         generation_enabled=True,
         generation_provider="nvidia",
@@ -129,8 +137,7 @@ def test_nvidia_api_key_is_read_from_process_environment(
 
 def test_app_selects_nvidia_provider_without_ollama_configuration() -> None:
     app = create_app(
-        Settings(
-            _env_file=None,
+        EnvFreeSettings(
             app_env="test",
             generation_enabled=True,
             generation_provider="nvidia",
