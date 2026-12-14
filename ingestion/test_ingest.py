@@ -6,7 +6,6 @@ Run with:
     python -m unittest ingestion/test_ingest.py
 """
 
-import os
 import json
 import tempfile
 import unittest
