@@ -38,11 +38,17 @@ export const Button: React.FC<ButtonProps> = ({
     externalClassName,
   );
 
-  const leftIconNode =
-    iconLeft ?? (icon ? <Icon icon={icon} variant={iconVariant} /> : null);
-
-  const rightIconNode =
-    iconRight ?? (icon ? <Icon icon={icon} variant={iconVariant} /> : null);
+  // icon is used as left icon only when neither iconLeft nor iconRight is explicitly provided
+  const hasExplicitLeft = iconLeft !== undefined;
+  const hasExplicitRight = iconRight !== undefined;
+  
+  const leftIconNode = hasExplicitLeft 
+    ? iconLeft 
+    : (icon && !hasExplicitRight ? <Icon icon={icon} variant={iconVariant} /> : null);
+  
+  const rightIconNode = hasExplicitRight 
+    ? iconRight 
+    : null;
 
   const content = (
     <span className={styles.content}>

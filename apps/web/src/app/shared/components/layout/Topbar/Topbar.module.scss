@@ -36,6 +36,29 @@
   gap: var(--spacing-3);
 }
 
+.model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.modelLocal {
+  color: var(--color-text-muted);
+}
+
 .environment {
   padding: var(--spacing-1) var(--spacing-3);
 
@@ -46,9 +69,13 @@
   font-size: var(--font-size-xs);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .topbar {
     min-height: 52px;
     padding: 0 var(--spacing-4);
+  }
+
+  .environment {
+    display: none;
   }
 }

@@ -9,7 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from foundry_ai.core.database.base import Base
 
-load_dotenv(find_dotenv(".env.test", usecwd=True))
+# Load test environment variables BEFORE any other imports
+load_dotenv(find_dotenv(".env.test", usecwd=True), override=True)
+
+# NOTE: Do NOT set NVIDIA_API_KEY or NVIDIA_MODEL here - tests need to control these
+# Only set GENERATION_ENABLED and GENERATION_PROVIDER to enable generation
+os.environ.setdefault("GENERATION_ENABLED", "true")
+os.environ.setdefault("GENERATION_PROVIDER", "nvidia")
 
 
 def _get_test_database_url() -> str:

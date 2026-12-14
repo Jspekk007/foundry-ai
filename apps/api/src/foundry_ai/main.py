@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from foundry_ai.core.config import Settings, get_settings
 from foundry_ai.core.database.engine import create_db_session_factory
 from foundry_ai.core.logging import configure_logging
+from foundry_ai.features.conversation import conversation_router
 from foundry_ai.features.generation.nvidia import NvidiaLanguageModel
 from foundry_ai.features.generation.ollama import OllamaLanguageModel
 from foundry_ai.features.generation.ports import LanguageModel
@@ -92,6 +93,7 @@ def create_app(
     )
 
     app.include_router(http_router)
+    app.include_router(conversation_router)
     if app_settings.generation_enabled:
         app.include_router(generation_router)
     register_exception_handlers(app)

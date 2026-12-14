@@ -51,20 +51,19 @@ class ConversationService:
         content: str,
         model_id: str | None = None,
     ) -> Message:
-        async with self.session.begin():
-            conversation = await self.conversation_repository.get_by_id(conversation_id)
+        conversation = await self.conversation_repository.get_by_id(conversation_id)
 
-            if conversation is None:
-                raise ConversationNotFoundError(conversation_id)
+        if conversation is None:
+            raise ConversationNotFoundError(conversation_id)
 
-            created_message = await self.message_repository.create(
-                conversation_id=conversation_id,
-                role=role,
-                content=content,
-                model_id=model_id,
-            )
+        created_message = await self.message_repository.create(
+            conversation_id=conversation_id,
+            role=role,
+            content=content,
+            model_id=model_id,
+        )
 
-            return created_message
+        return created_message
 
     async def get_conversation_messages(self, conversation_id: UUID) -> list[Message]:
         conversation = await self.conversation_repository.get_by_id(conversation_id)
