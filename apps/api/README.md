@@ -42,6 +42,12 @@ runtime dependencies with:
 .venv/bin/uv lock
 ```
 
+The standalone ingestion, indexing, and retrieval prototypes live in
+`src/foundry_ai/features/knowledge`. Their optional dependencies can be
+installed with `uv sync --extra knowledge`; see the package
+[README](src/foundry_ai/features/knowledge/README.md) for CLI usage. These
+prototypes are not yet connected to the conversation API.
+
 The generation endpoint is intentionally local-only until the product has
 identity and authorization. It returns generated text marked `not_grounded`;
 it is not a document-backed or compliance-safe answer.
