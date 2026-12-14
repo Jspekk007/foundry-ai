@@ -11,7 +11,6 @@ redacts PII, and writes one JSON line per document to <output_jsonl>.
 
 import argparse
 import json
-import os
 import re
 import sys
 from datetime import datetime
