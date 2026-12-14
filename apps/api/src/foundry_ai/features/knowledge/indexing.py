@@ -15,6 +15,7 @@ Options:
 """
 
 import argparse
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -53,9 +54,9 @@ def main():
     db_path.mkdir(parents=True, exist_ok=True)
 
     try:
-        import chromadb
-        from chromadb.models import EmbeddingFunction
-        from sentence_transformers import SentenceTransformer
+        chromadb = importlib.import_module("chromadb")
+        chromadb_models = importlib.import_module("chromadb.models")
+        sentence_transformers = importlib.import_module("sentence_transformers")
     except ImportError as error:
         raise SystemExit(
             "Knowledge indexing dependencies are missing; install the API "
@@ -66,13 +67,13 @@ def main():
     client = chromadb.PersistentClient(path=str(db_path))
 
     # Define embedding function using a lightweight sentence-transformer model
-    embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+    embedding_model = sentence_transformers.SentenceTransformer("all-MiniLM-L6-v2")
 
     def embed_function(text):
         return embedding_model.encode([text], convert_to_tensor=False).tolist()[0]
 
     # Use Chroma's EmbeddingFunction interface
-    embedding = EmbeddingFunction(
+    embedding = chromadb_models.EmbeddingFunction(
         name="sentence-transformer", dimensions=384, embed_function=embed_function
     )
 

@@ -7,6 +7,7 @@ for relevant document passages based on a search query.
 """
 
 import argparse
+import importlib
 import sys
 from pathlib import Path
 
@@ -34,8 +35,8 @@ def main():
         sys.exit(1)
 
     try:
-        import chromadb
-        from sentence_transformers import SentenceTransformer
+        chromadb = importlib.import_module("chromadb")
+        sentence_transformers = importlib.import_module("sentence_transformers")
     except ImportError as error:
         raise SystemExit(
             "Knowledge retrieval dependencies are missing; install the API "
@@ -46,7 +47,7 @@ def main():
     client = chromadb.PersistentClient(path=str(db_path))
 
     # Use the same embedding model as the indexer
-    embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+    embedding_model = sentence_transformers.SentenceTransformer("all-MiniLM-L6-v2")
 
     def embed_function(text):
         return embedding_model.encode([text], convert_to_tensor=False).tolist()[0]
