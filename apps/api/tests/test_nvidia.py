@@ -17,7 +17,7 @@ from foundry_ai.main import create_app
 
 
 class EnvFreeSettings(Settings):
-    """Settings built from explicit values, without reading a developer .env file."""
+    """Settings model that does not read a developer .env file."""
 
     model_config = SettingsConfigDict(
         env_file=None,
