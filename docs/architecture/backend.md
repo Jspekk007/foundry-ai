@@ -6,10 +6,11 @@ The backend is one FastAPI deployment and a modular monolith. It has typed
 configuration, request IDs, structured JSON logs, RFC 9457 errors, health
 endpoints, a non-root container, and automated lint and HTTP-contract tests.
 
-The current product capability is non-streaming text generation through local
-Ollama or NVIDIA NIM. It is explicitly ungrounded: it has no retrieval or
-citations and must not be used as a compliance answer. Persistence, documents,
-retrieval, streaming, agents, and external actions are not implemented.
+The current chat capability is non-streaming text generation through local
+Ollama or NVIDIA NIM. It is explicitly ungrounded: chat has no retrieval or
+citations and must not be used as a compliance answer. Standalone document
+ingestion, indexing, and retrieval prototypes exist in the knowledge feature,
+but are not exposed through an upload API or connected to chat.
 
 ## Source layout
 
@@ -20,13 +21,17 @@ apps/api/
 │   ├── core/                     # configuration and logging
 │   ├── http/                     # shared HTTP errors, middleware, operations
 │   ├── features/
-│   │   └── generation/           # one complete business capability
-│   │       ├── contracts.py      # provider-neutral values
-│   │       ├── ports.py          # outbound model port
-│   │       ├── service.py        # application use case
-│       │       ├── ollama.py         # LangChain/Ollama adapter
-│       │       ├── nvidia.py         # LangChain/NVIDIA NIM adapter
-│   │       └── router.py         # HTTP request and response boundary
+│   │   ├── generation/           # one complete business capability
+│   │   │   ├── contracts.py      # provider-neutral values
+│   │   │   ├── ports.py          # outbound model port
+│   │   │   ├── service.py        # application use case
+│   │   │   ├── ollama.py         # LangChain/Ollama adapter
+│   │   │   ├── nvidia.py         # LangChain/NVIDIA NIM adapter
+│   │   │   └── router.py         # HTTP request and response boundary
+│   │   └── knowledge/            # standalone ingestion/index/retrieval prototypes
+│   │       ├── ingestion.py
+│   │       ├── indexing.py
+│   │       └── retrieval.py
 │   └── main.py                   # composition root
 └── tests/                        # black-box HTTP and feature tests
 ```
@@ -37,10 +42,10 @@ files; only split it into nested packages when it has enough code or multiple
 adapters to make that easier to understand.
 
 Future capabilities belong beside `generation` under `features`: for example,
-`documents`, `knowledge`, `conversations`, `actions`, and `evaluation`. Shared
-technical concerns stay in `core` or `http`. A feature must not import another
-feature's implementation files; it may depend on that feature's documented
-contracts or events.
+`documents`, `conversations`, `actions`, and `evaluation`. Shared technical
+concerns stay in `core` or `http`. A feature must not import another feature's
+implementation files; it may depend on that feature's documented contracts or
+events.
 
 ## Request flow
 

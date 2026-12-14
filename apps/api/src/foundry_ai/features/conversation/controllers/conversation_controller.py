@@ -1,5 +1,6 @@
 """HTTP endpoints for conversation management."""
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -31,7 +32,7 @@ router = APIRouter(prefix="/api/v1/conversations", tags=["conversations"])
 
 
 def get_conversation_service(
-    session: AsyncSession = Depends(get_db),
+    session: Annotated[AsyncSession, Depends(get_db)],
 ) -> ConversationService:
     return ConversationService(session)
 
@@ -48,10 +49,14 @@ def get_generation_service(
     return service
 
 
-@router.post("", response_model=ConversationSummary, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=ConversationSummary,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_conversation(
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
     title: str | None = None,
-    service: ConversationService = Depends(get_conversation_service),
 ) -> ConversationSummary:
     """Create a new conversation."""
     conversation = await service.create_conversation(title=title)
@@ -60,9 +65,9 @@ async def create_conversation(
 
 @router.get("", response_model=ConversationListResponse)
 async def list_conversations(
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
     limit: int = 50,
     offset: int = 0,
-    service: ConversationService = Depends(get_conversation_service),
 ) -> ConversationListResponse:
     """List conversations with pagination."""
     conversations = await service.list_conversations(limit=limit, offset=offset)
@@ -74,25 +79,30 @@ async def list_conversations(
 @router.get("/{conversation_id}", response_model=ConversationDetail)
 async def get_conversation(
     conversation_id: UUID,
-    service: ConversationService = Depends(get_conversation_service),
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
 ) -> ConversationDetail:
     """Get a conversation with all its messages."""
     try:
         messages = await service.get_conversation_messages(conversation_id)
     except ConversationNotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
     return ConversationDetail(
         messages=[MessageResponse.model_validate(m) for m in messages]
     )
 
 
-@router.post("/{conversation_id}/messages", response_model=ChatResponse)
+@router.post(
+    "/{conversation_id}/messages",
+    response_model=ChatResponse,
+)
 async def send_message(
     conversation_id: UUID,
     body: ChatRequest,
-    conversation_service: ConversationService = Depends(get_conversation_service),
-    generation_service: GenerateText = Depends(get_generation_service),
+    conversation_service: Annotated[
+        ConversationService, Depends(get_conversation_service)
+    ],
+    generation_service: Annotated[GenerateText, Depends(get_generation_service)],
 ) -> ChatResponse:
     """Send a message in a conversation and get AI response."""
     # Verify conversation exists
@@ -143,7 +153,7 @@ async def send_message(
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_conversation(
     conversation_id: UUID,
-    service: ConversationService = Depends(get_conversation_service),
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
 ) -> None:
     """Delete a conversation."""
     conversation = await service.get_conversation(conversation_id)
