@@ -55,23 +55,21 @@ def get_generation_service(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_conversation(
-    session: Annotated[AsyncSession, Depends(get_db)],
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
     title: str | None = None,
 ) -> ConversationSummary:
     """Create a new conversation."""
-    service = get_conversation_service(session)
     conversation = await service.create_conversation(title=title)
     return ConversationSummary.model_validate(conversation)
 
 
 @router.get("", response_model=ConversationListResponse)
 async def list_conversations(
-    session: Annotated[AsyncSession, Depends(get_db)],
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
     limit: int = 50,
     offset: int = 0,
 ) -> ConversationListResponse:
     """List conversations with pagination."""
-    service = get_conversation_service(session)
     conversations = await service.list_conversations(limit=limit, offset=offset)
     return ConversationListResponse(
         items=[ConversationSummary.model_validate(c) for c in conversations]
@@ -81,10 +79,9 @@ async def list_conversations(
 @router.get("/{conversation_id}", response_model=ConversationDetail)
 async def get_conversation(
     conversation_id: UUID,
-    session: Annotated[AsyncSession, Depends(get_db)],
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
 ) -> ConversationDetail:
     """Get a conversation with all its messages."""
-    service = get_conversation_service(session)
     try:
         messages = await service.get_conversation_messages(conversation_id)
     except ConversationNotFoundError as e:
@@ -156,10 +153,9 @@ async def send_message(
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_conversation(
     conversation_id: UUID,
-    session: Annotated[AsyncSession, Depends(get_db)],
+    service: Annotated[ConversationService, Depends(get_conversation_service)],
 ) -> None:
     """Delete a conversation."""
-    service = get_conversation_service(session)
     conversation = await service.get_conversation(conversation_id)
     if conversation is None:
         raise HTTPException(
