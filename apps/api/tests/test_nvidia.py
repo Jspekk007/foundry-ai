@@ -78,8 +78,10 @@ async def test_nvidia_adapter_uses_openai_compatible_chat_api(
 
 
 def test_nvidia_provider_requires_key_and_model() -> None:
-    with pytest.raises(ValidationError, match="NVIDIA_API_KEY and NVIDIA_MODEL"):
+    # Create Settings without loading .env file by using _env_file=None
+    with pytest.raises(ValidationError, match="NVIDIA_API_KEY and NVIDIA_MODEL are required"):
         Settings(
+            _env_file=None,  # Don't load .env file
             app_env="test",
             generation_enabled=True,
             generation_provider="nvidia",
@@ -92,6 +94,7 @@ def test_nvidia_provider_requires_key_and_model() -> None:
 def test_nvidia_provider_rejects_an_empty_api_key() -> None:
     with pytest.raises(ValidationError, match="nvidia_api_key"):
         Settings(
+            _env_file=None,
             app_env="test",
             generation_enabled=True,
             generation_provider="nvidia",
@@ -109,6 +112,7 @@ def test_nvidia_api_key_is_read_from_process_environment(
     monkeypatch.setenv("NVIDIA_API_KEY", "test-key")
 
     settings = Settings(
+        _env_file=None,
         app_env="test",
         generation_enabled=True,
         generation_provider="nvidia",
@@ -124,6 +128,7 @@ def test_nvidia_api_key_is_read_from_process_environment(
 def test_app_selects_nvidia_provider_without_ollama_configuration() -> None:
     app = create_app(
         Settings(
+            _env_file=None,
             app_env="test",
             generation_enabled=True,
             generation_provider="nvidia",

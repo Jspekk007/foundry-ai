@@ -1,7 +1,7 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import UUID
 
 from foundry_ai.features.conversation.schemas.message import MessageResponse
 
