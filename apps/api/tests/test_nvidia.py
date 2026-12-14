@@ -79,7 +79,9 @@ async def test_nvidia_adapter_uses_openai_compatible_chat_api(
 
 def test_nvidia_provider_requires_key_and_model() -> None:
     # Create Settings without loading .env file by using _env_file=None
-    with pytest.raises(ValidationError, match="NVIDIA_API_KEY and NVIDIA_MODEL are required"):
+    with pytest.raises(
+        ValidationError, match="NVIDIA_API_KEY and NVIDIA_MODEL are required"
+    ):
         Settings(
             _env_file=None,  # Don't load .env file
             app_env="test",
