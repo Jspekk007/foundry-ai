@@ -58,5 +58,9 @@ class ConversationRepository:
 
         await self.session.flush()
 
-    async def delete(self, conversation: Conversation) -> None:
-        await self.session.delete(conversation)
+    async def delete(self, conversation_id: uuid.UUID) -> None:
+        conversation = await self.get_by_id(conversation_id)
+        if conversation is not None:
+            await self.session.delete(conversation)
+            await self.session.flush()
+            await self.session.commit()

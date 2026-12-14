@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEventHandler } from "react";
 
 import type { IconName } from "../icon/Icons";
 
@@ -30,11 +30,11 @@ interface BaseButtonProps {
     | "danger"
     | "white";
   href?: string;
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement> | MouseEventHandler<HTMLAnchorElement>;
 }
 
 export type ButtonAsButtonProps = BaseButtonProps &
-  ButtonHTMLAttributes<HTMLButtonElement>;
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick">;
 export type ButtonAsAnchorProps = BaseButtonProps &
-  AnchorHTMLAttributes<HTMLAnchorElement>;
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "onClick">;
 export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;

@@ -80,7 +80,7 @@ async def test_deleting_conversation_cascades_to_messages(
         content="This message should be deleted",
     )
 
-    await conversation_repository.delete(conversation)
+    await conversation_repository.delete(conversation.id)
     await db_session.flush()
 
     remaining_messages = await db_session.scalar(
