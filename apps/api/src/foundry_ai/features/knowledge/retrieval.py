@@ -10,14 +10,17 @@ import argparse
 import sys
 from pathlib import Path
 
-import chromadb
-from sentence_transformers import SentenceTransformer
-
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description="Query the vector store for relevant documents.")
+    parser = argparse.ArgumentParser(
+        description="Query the vector store for relevant documents."
+    )
     parser.add_argument("--query", required=True, help="Search query string")
-    parser.add_argument("--db-path", required=True, help="Path to the persistent Chroma database directory")
+    parser.add_argument(
+        "--db-path",
+        required=True,
+        help="Path to the persistent Chroma database directory",
+    )
     parser.add_argument("--k", type=int, default=5, help="Number of results to return")
     return parser.parse_args()
 
@@ -29,6 +32,15 @@ def main():
     if not db_path.is_dir():
         print(f"Error: database directory {db_path} does not exist.", file=sys.stderr)
         sys.exit(1)
+
+    try:
+        import chromadb
+        from sentence_transformers import SentenceTransformer
+    except ImportError as error:
+        raise SystemExit(
+            "Knowledge retrieval dependencies are missing; install the API "
+            "with the 'knowledge' extra."
+        ) from error
 
     # Load Chroma client
     client = chromadb.PersistentClient(path=str(db_path))
@@ -51,11 +63,13 @@ def main():
         return
 
     print(f"\nTop {args.k} results for query: '{args.query}'\n")
-    for i, (doc_id, distance) in enumerate(zip(results["ids"], results["distances"])):
+    for i, (doc_id, distance) in enumerate(
+        zip(results["ids"], results["distances"], strict=False)
+    ):
         meta = results["metadatas"][i]
         doc_path = meta.get("path", "N/A")
         filename = meta.get("filename", "N/A")
-        print(f"[{i+1}] Document ID: {doc_id}")
+        print(f"[{i + 1}] Document ID: {doc_id}")
         print(f"    Path: {doc_path}")
         print(f"    Filename: {filename}")
         print(f"    Score (distance): {distance:.4f}")

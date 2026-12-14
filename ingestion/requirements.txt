@@ -1,4 +1,0 @@
-# Core dependencies (standard library)
-# Optional dependencies for extended file support
-pandas>=2.0
-pdfplumber>=0.9

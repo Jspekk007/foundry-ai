@@ -3,20 +3,20 @@
 Simple unit tests for the ingestion pipeline.
 
 Run with:
-    python -m unittest ingestion/test_ingest.py
+    uv run pytest tests/features/knowledge/test_ingestion.py
 """
 
-import os
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-import subprocess
-import sys
 
 # Import the main script as a module to test its functions directly
-SCRIPT_DIR = Path(__file__).parent
-SCRIPT_PATH = SCRIPT_DIR / "ingest.py"
+API_ROOT = Path(__file__).resolve().parents[3]
+SCRIPT_PATH = API_ROOT / "src/foundry_ai/features/knowledge/ingestion.py"
+
 
 class TestIngestion(unittest.TestCase):
     def setUp(self):
@@ -26,12 +26,17 @@ class TestIngestion(unittest.TestCase):
 
         # Create sample files
         (self.dir_path / "sample.txt").write_text("Contact: john.doe@example.com")
-        (self.dir_path / "sample.md").write_text("# Header\n\nEmail: jane.smith@company.org")
+        (self.dir_path / "sample.md").write_text(
+            "# Header\n\nEmail: jane.smith@company.org"
+        )
         (self.dir_path / "data.csv").write_text("id,name,age\n1,Alice,30\n2,Bob,25")
-        (self.dir_path / "data.json").write_text(json.dumps({"key": "value", "email": "bob@example.com"}))
+        (self.dir_path / "data.json").write_text(
+            json.dumps({"key": "value", "email": "bob@example.com"})
+        )
         # Create a tiny excel file using pandas if available
         try:
             import pandas as pd
+
             df = pd.DataFrame({"col1": [1, 2], "col2": ["a", "b"]})
             excel_path = self.dir_path / "data.xlsx"
             df.to_excel(excel_path, index=False)
@@ -45,7 +50,14 @@ class TestIngestion(unittest.TestCase):
     def test_text_file_parsing_and_redaction(self):
         # Run the script
         out_file = self.dir_path / "out.jsonl"
-        cmd = [sys.executable, SCRIPT_PATH, "--src", str(self.dir_path), "--out", str(out_file)]
+        cmd = [
+            sys.executable,
+            SCRIPT_PATH,
+            "--src",
+            str(self.dir_path),
+            "--out",
+            str(out_file),
+        ]
         result = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, f"Script failed: {result.stderr}")
 
@@ -63,7 +75,14 @@ class TestIngestion(unittest.TestCase):
 
     def test_csv_parsing(self):
         out_file = self.dir_path / "out.jsonl"
-        cmd = [sys.executable, SCRIPT_PATH, "--src", str(self.dir_path), "--out", str(out_file)]
+        cmd = [
+            sys.executable,
+            SCRIPT_PATH,
+            "--src",
+            str(self.dir_path),
+            "--out",
+            str(out_file),
+        ]
         result = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
 
@@ -78,7 +97,14 @@ class TestIngestion(unittest.TestCase):
 
     def test_json_parsing(self):
         out_file = self.dir_path / "out.jsonl"
-        cmd = [sys.executable, SCRIPT_PATH, "--src", str(self.dir_path), "--out", str(out_file)]
+        cmd = [
+            sys.executable,
+            SCRIPT_PATH,
+            "--src",
+            str(self.dir_path),
+            "--out",
+            str(out_file),
+        ]
         result = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
 
@@ -93,17 +119,25 @@ class TestIngestion(unittest.TestCase):
         self.assertIsNotNone(json_line, "JSON file metadata not found")
         self.assertIn("key", json_line["content"])
         self.assertIn("email", json_line["content"])
-        # After redaction, the email value may be replaced, so we just ensure the key exists
+        # The email value may be redacted, so just ensure the key exists.
         # The presence of the 'email' key is enough for this test
 
     def test_excel_parsing_skipped_when_no_pandas(self):
         # If pandas is not installed, the script should still run without error
         out_file = self.dir_path / "out.jsonl"
-        cmd = [sys.executable, SCRIPT_PATH, "--src", str(self.dir_path), "--out", str(out_file)]
+        cmd = [
+            sys.executable,
+            SCRIPT_PATH,
+            "--src",
+            str(self.dir_path),
+            "--out",
+            str(out_file),
+        ]
         result = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         # Ensure the script did not crash and produced output
         self.assertTrue(out_file.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
