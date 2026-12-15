@@ -95,6 +95,7 @@ def create_app(
 
     app.include_router(http_router)
     app.include_router(conversation_router)
+    app.include_router(knowledge_router)
     if app_settings.generation_enabled:
         app.include_router(generation_router)
     register_exception_handlers(app)
