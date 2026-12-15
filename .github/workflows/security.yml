@@ -31,11 +31,9 @@ jobs:
             p/python
             p/javascript
             p/typescript
-          generateSarif: true
-          sarifOutput: semgrep-results.sarif
 
       - name: Upload Semgrep results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: github.repository_owner == 'Jspekk007'
         continue-on-error: true
         with:
