@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
 
     database_url: SecretStr
+    knowledge_storage_path: Path = API_ROOT / "var" / "knowledge"
 
     generation_enabled: bool = False
     generation_provider: Literal["ollama", "nvidia"] = "ollama"
