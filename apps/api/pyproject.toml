@@ -67,6 +67,7 @@ asyncio_mode = "auto"
 target-version = "py313"
 line-length = 88
 src = ["src", "tests"]
+extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
