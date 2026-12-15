@@ -9,7 +9,8 @@ from foundry_ai.core.config import get_settings
 from foundry_ai.core.database.base import Base
 
 # Import models here so Alembic can discover their metadata.
-from foundry_ai.features.conversation.models import Conversation, Message
+from foundry_ai.features.conversation.models import Conversation, Message  # noqa: F401
+from foundry_ai.features.knowledge.models import KnowledgeDocument  # noqa: F401
 
 config = context.config
 
@@ -59,10 +60,11 @@ async def run_async_migrations() -> None:
         poolclass=pool.NullPool,
     )
 
-    async with connectable.connect() as connection:
-        await connection.run_sync(do_run_migrations)
-
-    await connectable.dispose()
+    try:
+        async with connectable.connect() as connection:
+            await connection.run_sync(do_run_migrations)
+    finally:
+        await connectable.dispose()
 
 
 def run_migrations_online() -> None:

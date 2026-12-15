@@ -18,6 +18,7 @@ from foundry_ai.features.generation.ollama import OllamaLanguageModel
 from foundry_ai.features.generation.ports import LanguageModel
 from foundry_ai.features.generation.router import router as generation_router
 from foundry_ai.features.generation.service import GenerateText
+from foundry_ai.features.knowledge.controller import router as knowledge_router
 from foundry_ai.http.errors import register_exception_handlers
 from foundry_ai.http.middleware import RequestContextMiddleware
 from foundry_ai.http.router import router as http_router
@@ -104,7 +105,7 @@ def create_app(
             CORSMiddleware,
             allow_origins=app_settings.cors_origins,
             allow_credentials=False,
-            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             allow_headers=[
                 "Content-Type",
                 "Authorization",

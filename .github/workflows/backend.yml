@@ -45,16 +45,16 @@ jobs:
           python -m pip install --disable-pip-version-check uv==0.10.12
 
       - name: Install dependencies
-        run: uv sync --locked --group dev
+        run: uv sync --locked --group dev --extra knowledge
 
       - name: Run Ruff lint
-        run: uv run ruff check src tests
+        run: uv run --extra knowledge ruff check src tests
 
       - name: Run Ruff format check
-        run: uv run ruff format --check src tests
+        run: uv run --extra knowledge ruff format --check src tests
 
       - name: Run pyright type check
-        run: uv run pyright src tests
+        run: uv run --extra knowledge pyright src tests
 
   test:
     name: Tests
@@ -90,13 +90,13 @@ jobs:
           python -m pip install --disable-pip-version-check uv==0.10.12
 
       - name: Install dependencies
-        run: uv sync --locked --group dev
+        run: uv sync --locked --group dev --extra knowledge
 
       - name: Run database migrations
         run: |
           export DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
           export APP_ENV=test
-          uv run alembic upgrade head
+          uv run --extra knowledge alembic upgrade head
         env:
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test
           APP_ENV: test
@@ -106,7 +106,7 @@ jobs:
           export DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
           export TEST_DATABASE_URL="postgresql+asyncpg://test:test@localhost:5432/foundry_test"
           export APP_ENV=test
-          uv run pytest --cov=src/foundry_ai --cov-report=xml --cov-report=term-missing
+          uv run --extra knowledge pytest --cov=src/foundry_ai --cov-report=xml --cov-report=term-missing
         env:
           DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test
           TEST_DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/foundry_test

@@ -8,6 +8,7 @@ __pycache__/
 .mypy_cache/
 build/
 dist/
+/apps/api/var/knowledge/
 
 # Local configuration and secrets
 .env
