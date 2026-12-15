@@ -1,4 +1,5 @@
-import json, sys
+import json
+
 with open('bandit-results.json') as f:
     data = json.load(f)
 sarif = {

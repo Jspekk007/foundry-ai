@@ -140,8 +140,7 @@
 }
 
 .sources {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--spacing-2);
   margin: 0;
   padding: 0;
@@ -149,10 +148,6 @@
 }
 
 .source {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  padding: var(--spacing-1) var(--spacing-2);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-default);
@@ -160,18 +155,72 @@
   font-size: var(--font-size-xs);
 }
 
-.sourceName {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
+.sourceSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-3);
+  cursor: pointer;
+  list-style-position: inside;
 }
 
-.sourcePage {
-  color: var(--color-text-muted);
+.sourceName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .similarity {
+  flex-shrink: 0;
   color: var(--status-success-text);
   font-weight: var(--font-weight-semibold);
+}
+
+.sourceExcerpt {
+  margin: 0;
+  padding: var(--spacing-3);
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+.sourceNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+
+  button {
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-default);
+    color: var(--color-text-secondary);
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-brand-accent);
+      color: var(--color-text-primary);
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+  }
 }
 
 @media (max-width: 640px) {

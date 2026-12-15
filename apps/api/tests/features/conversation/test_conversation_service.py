@@ -144,3 +144,56 @@ class TestConversationService:
             await conversation_service.get_conversation_messages(
                 UUID("00000000-0000-0000-0000-000000000000")
             )
+
+    async def test_feedback_can_be_updated_for_assistant_message(
+        self,
+        db_session: AsyncSession,
+    ) -> None:
+        service = ConversationService(db_session)
+        conversation = await service.create_conversation()
+        message = await service.add_message_to_conversation(
+            conversation_id=conversation.id,
+            role=MessageRole.ASSISTANT,
+            content="Grounded answer",
+        )
+
+        first_feedback = await service.save_message_feedback(
+            conversation_id=conversation.id,
+            message_id=message.id,
+            useful=True,
+            comment="",
+        )
+        updated_feedback = await service.save_message_feedback(
+            conversation_id=conversation.id,
+            message_id=message.id,
+            useful=False,
+            comment="The source did not support this.",
+        )
+
+        assert first_feedback.id == updated_feedback.id
+        assert updated_feedback.useful is False
+        assert updated_feedback.comment == "The source did not support this."
+
+        messages = await service.get_conversation_messages(conversation.id)
+        assert messages[0].feedback is not None
+        assert messages[0].feedback.useful is False
+
+    async def test_feedback_rejects_user_messages(
+        self,
+        db_session: AsyncSession,
+    ) -> None:
+        service = ConversationService(db_session)
+        conversation = await service.create_conversation()
+        message = await service.add_message_to_conversation(
+            conversation_id=conversation.id,
+            role=MessageRole.USER,
+            content="Question",
+        )
+
+        with pytest.raises(ValueError, match="assistant messages"):
+            await service.save_message_feedback(
+                conversation_id=conversation.id,
+                message_id=message.id,
+                useful=True,
+                comment=None,
+            )

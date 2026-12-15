@@ -22,6 +22,17 @@ from foundry_ai.features.generation.service import GenerateText
 router = APIRouter(prefix="/api/v1/generations", tags=["generation"])
 
 
+class GenerationModelOption(BaseModel):
+    id: str
+    label: str
+    speed: Literal["fast", "deep", "standard"]
+
+
+class GenerationModelsResponse(BaseModel):
+    items: list[GenerationModelOption]
+    default_model_id: str
+
+
 class MessageBody(BaseModel):
     role: Literal["system", "user", "assistant"]
     content: str = Field(min_length=1, max_length=16_000)
@@ -79,6 +90,45 @@ class GenerationResponse(BaseModel):
             else None
         )
         return cls(text=result.text, model_id=result.model_id, usage=usage)
+
+
+@router.get("/models", response_model=GenerationModelsResponse)
+async def list_generation_models(request: Request) -> GenerationModelsResponse:
+    """List only models configured for this application instance."""
+    settings: Settings = request.app.state.settings
+    services: dict[str, GenerateText] = request.app.state.generation_services
+    if not services:
+        raise GenerationUnavailableError
+
+    if settings.generation_provider == "nvidia":
+        fast_model_id = settings.nvidia_fast_model
+        model_ids = sorted(services, key=lambda model_id: model_id != fast_model_id)
+        items = [
+            GenerationModelOption(
+                id=model_id,
+                label=f"{'Fast' if model_id == fast_model_id else 'Deep'} — {model_id}",
+                speed="fast" if model_id == fast_model_id else "deep",
+            )
+            for model_id in model_ids
+        ]
+        preferred_model_id = (
+            fast_model_id if fast_model_id in services else next(iter(services))
+        )
+    else:
+        items = [
+            GenerationModelOption(
+                id=model_id,
+                label=f"Configured — {model_id}",
+                speed="standard",
+            )
+            for model_id in services
+        ]
+        preferred_model_id = next(iter(services))
+
+    return GenerationModelsResponse(
+        items=items,
+        default_model_id=preferred_model_id,
+    )
 
 
 @router.post("", response_model=GenerationResponse, status_code=status.HTTP_200_OK)

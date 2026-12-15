@@ -2,10 +2,10 @@
 
 ## Purpose
 
-Foundry AI is a learning-oriented enterprise knowledge and operations copilot
-for compliance and contract workflows. These documents record the accepted
-architecture and the reasons behind it. They distinguish implemented
-capabilities from the selected future stack.
+Foundry AI is a learning-oriented enterprise knowledge and operations copilot.
+Compliance and contract workflows are the longer-term focus, while the initial
+customer domain remains open. These documents record the accepted architecture
+and distinguish implemented capabilities from the selected future stack.
 
 ## Current baseline
 
@@ -14,15 +14,22 @@ User
   │
   ▼
 Next.js + React + TypeScript
+  ├── Chat (/)
+  └── Knowledge Base (/knowledge)
   │  HTTP
   ▼
 FastAPI + Pydantic
-  ├── health, info, configuration, request IDs, structured logs
-  └── POST /api/v1/generations → Ollama (ungrounded text)
+  ├── conversation and document APIs
+  ├── streamed, document-grounded chat and saved feedback
+  └── Ollama / NVIDIA NIM generation providers
+       ├── PostgreSQL application persistence
+       └── persistent Chroma document index
 ~~~
 
-The FastAPI service exposes a non-streaming text generation endpoint through
-Ollama. It does not yet use a database or retrieve grounding sources.
+The current implementation supports conversation persistence, document upload
+and retrieval, source metadata, and response feedback. It does not yet
+authenticate users or isolate tenants; see the [product roadmap](../product-roadmap.md)
+before using company-confidential material.
 
 ## Selected direction
 
@@ -36,20 +43,26 @@ Question → retrieval → grounded answer with source references
                        └→ LangGraph approval flow before sensitive actions
 ~~~
 
-PostgreSQL/pgvector, document retrieval, agent workflows, evaluations, and AWS
-deployment will be implemented when their application use cases are introduced.
-The local Ollama generation integration is implemented. Keep the API as a
-modular monolith, and add only boundaries and infrastructure that support a
-real feature.
+The long-term architecture includes managed deployment, evaluated retrieval,
+tenant-aware access control, and reviewable agent workflows. PostgreSQL/pgvector
+remains a selected direction, while the current document index uses Chroma.
+LangGraph actions, AWS Bedrock, and external document connectors are not yet
+implemented. Keep the API as a modular monolith, and add infrastructure only
+when it supports a real feature.
 
 ## Documents
 
 - [System overview](./system-overview.md): components, request flow, evolution,
   and quality attributes.
+- [Product roadmap](../product-roadmap.md): current product baseline, page
+  responsibilities, risks, and selectable feature backlog.
+- [Authentication and tenant isolation plan](../security/authentication-plan.md):
+  security-first OIDC integration and Python learning path for multi-tenant
+  authorization.
 - [Backend architecture](./backend.md): module boundaries, dependency rules,
   HTTP conventions, provider boundaries, and operations.
-- [Data schema](./data-schema.md): proposed legal-document and retrieval data
-  model; no migrations have been created yet.
+- [Data schema](./data-schema.md): implemented persistence baseline and
+  proposed future legal-document/retrieval model.
 - [Decision 0001: local-first baseline](../decisions/0001-local-first-baseline.md)
 - [Decision 0002: modular monolith](../decisions/0002-modular-monolith.md)
 - [Decision 0003: hexagonal boundaries](../decisions/0003-hexagonal-architecture.md)

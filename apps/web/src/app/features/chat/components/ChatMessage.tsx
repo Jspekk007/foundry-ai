@@ -6,9 +6,17 @@ import remarkGfm from "remark-gfm";
 
 interface ChatMessageProps {
   message: ChatMessageType;
+  onFeedback?: (messageId: string, useful: boolean) => void;
+  feedbackLoading?: boolean;
+  streaming?: boolean;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({
+  message,
+  onFeedback,
+  feedbackLoading = false,
+  streaming = false,
+}: ChatMessageProps) {
   const isUser = message.role === "user";
 
   return (
@@ -26,16 +34,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
           <span className={styles.groundedBadge}>
             <span className={styles.groundedDot} />
             Grounded · {message.metadata.sources.length}{" "}
-            {message.metadata.sources.length === 1 ? "source" : "sources"} ·{" "}
-            {Math.round(
-              (message.metadata.sources.reduce(
-                (sum, source) => sum + source.similarity,
-                0,
-              ) /
-                message.metadata.sources.length) *
-                100,
-            )}
-            % avg. similarity
+            {message.metadata.sources.length === 1 ? "source" : "sources"}
           </span>
         )}
         {message.created_at && (
@@ -50,22 +49,64 @@ export function ChatMessage({ message }: ChatMessageProps) {
       </div>
 
       {message.metadata?.sources && message.metadata.sources.length > 0 && (
-        <ul className={styles.sources} aria-label="Answer sources">
-          {message.metadata.sources.map((source, index) => (
-            <li
-              className={styles.source}
-              key={`${source.document}-${source.page ?? "source"}-${index}`}
-            >
-              <span className={styles.sourceName}>{source.document}</span>
-              {source.page !== undefined && (
-                <span className={styles.sourcePage}>p. {source.page}</span>
-              )}
-              <span className={styles.similarity}>
-                {Math.round(source.similarity * 100)}%
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className={styles.sources} aria-label="Answer sources">
+            {message.metadata.sources.map((source) => (
+              <li key={source.document_id}>
+                <details className={styles.source}>
+                  <summary className={styles.sourceSummary}>
+                    <span className={styles.sourceName}>{source.document}</span>
+                    <span
+                      className={styles.similarity}
+                      title="Semantic relevance to the question; not a measure of source credibility."
+                    >
+                      Relevance {Math.round(source.similarity * 100)}%
+                    </span>
+                  </summary>
+                  {source.excerpt && (
+                    <blockquote className={styles.sourceExcerpt}>
+                      {source.excerpt}
+                    </blockquote>
+                  )}
+                </details>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.sourceNote}>
+            Relevance shows how closely a passage matches your question; it is
+            not a credibility score.
+          </p>
+        </>
+      )}
+
+      {!isUser && onFeedback && !streaming && (
+        <div
+          className={styles.feedback}
+          role="group"
+          aria-label="Answer feedback"
+        >
+          <span>
+            {message.metadata?.feedback
+              ? "Thanks for your feedback."
+              : "Was this helpful?"}
+          </span>
+          <button
+            type="button"
+            aria-pressed={message.metadata?.feedback?.useful === true}
+            disabled={feedbackLoading}
+            onClick={() => onFeedback(message.id, true)}
+          >
+            Helpful
+          </button>
+          <button
+            type="button"
+            aria-pressed={message.metadata?.feedback?.useful === false}
+            disabled={feedbackLoading}
+            onClick={() => onFeedback(message.id, false)}
+          >
+            Not helpful
+          </button>
+        </div>
       )}
 
       {message.metadata && (

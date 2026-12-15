@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from foundry_ai.features.conversation.models.message_role import MessageRole
 from foundry_ai.features.conversation.models.message_status import MessageStatus
+from foundry_ai.features.conversation.schemas.feedback import FeedbackResponse
+from foundry_ai.features.conversation.schemas.source import ChatSource
 
 
 class MessageCreate(BaseModel):
@@ -22,4 +24,6 @@ class MessageResponse(BaseModel):
     content: str
     model_id: str | None = None
     usage: dict[str, Any] | None = None
+    sources: list[ChatSource] = Field(default_factory=list)
+    feedback: FeedbackResponse | None = None
     created_at: datetime

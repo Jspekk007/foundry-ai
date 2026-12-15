@@ -2,89 +2,123 @@
 
 ## Current baseline
 
-The backend is one FastAPI deployment and a modular monolith. It has typed
-configuration, request IDs, structured JSON logs, RFC 9457 errors, health
-endpoints, a non-root container, and automated lint and HTTP-contract tests.
+The API is a FastAPI modular monolith packaged from `src/foundry_ai`. It
+provides conversation and knowledge APIs, streamed document-grounded chat,
+model-provider adapters, PostgreSQL persistence, a persistent Chroma document
+index, and Alembic migrations.
 
-The current chat capability is non-streaming text generation through local
-Ollama or NVIDIA NIM. It is explicitly ungrounded: chat has no retrieval or
-citations and must not be used as a compliance answer. Standalone document
-ingestion, indexing, and retrieval prototypes exist in the knowledge feature,
-but are not exposed through an upload API or connected to chat.
+The service is **not ready for confidential multi-user traffic**: it has no
+user authentication or tenant isolation, and the knowledge corpus is shared
+within a deployment. Keep it behind organizational access controls until
+identity and authorization are implemented.
 
 ## Source layout
 
 ```text
 apps/api/
-├── pyproject.toml                # dependencies, tooling, packaging
+├── pyproject.toml                 # package metadata, runtime/dev dependencies, tooling
+├── alembic.ini                    # migration runner configuration
+├── migrations/                    # versioned PostgreSQL schema changes
 ├── src/foundry_ai/
-│   ├── core/                     # configuration and logging
-│   ├── http/                     # shared HTTP errors, middleware, operations
+│   ├── core/                      # settings, database engine/session, logging
+│   ├── http/                      # shared errors, middleware, health/operations routes
 │   ├── features/
-│   │   ├── generation/           # one complete business capability
-│   │   │   ├── contracts.py      # provider-neutral values
-│   │   │   ├── ports.py          # outbound model port
-│   │   │   ├── service.py        # application use case
-│   │   │   ├── ollama.py         # LangChain/Ollama adapter
-│   │   │   ├── nvidia.py         # LangChain/NVIDIA NIM adapter
-│   │   │   └── router.py         # HTTP request and response boundary
-│   │   └── knowledge/            # standalone ingestion/index/retrieval prototypes
-│   │       ├── ingestion.py
-│   │       ├── indexing.py
-│   │       └── retrieval.py
-│   └── main.py                   # composition root
-└── tests/                        # black-box HTTP and feature tests
+│   │   ├── conversation/
+│   │   │   ├── controllers/       # HTTP request/response adapters
+│   │   │   ├── exceptions/
+│   │   │   ├── models/            # SQLAlchemy entities
+│   │   │   ├── repositories/      # database queries
+│   │   │   ├── schemas/           # API and feature DTOs
+│   │   │   └── services/          # conversation use cases
+│   │   ├── auth/                  # structural scaffold only; no auth behavior yet
+│   │   │   ├── controllers/
+│   │   │   ├── models/
+│   │   │   ├── providers/
+│   │   │   ├── repositories/
+│   │   │   ├── schemas/
+│   │   │   └── services/
+│   │   ├── generation/            # provider-neutral contracts and model adapters
+│   │   └── knowledge/             # document API, services, schemas, retrieval/indexing
+│   └── main.py                    # application factory and dependency composition
+└── tests/
+    ├── features/                  # feature-focused tests
+    └── test_*.py                  # shared HTTP, configuration, and provider tests
 ```
 
-`__init__.py` only identifies a real Python package. It is not used to create
-empty architectural layers. A feature starts as a directory with a few focused
-files; only split it into nested packages when it has enough code or multiple
-adapters to make that easier to understand.
+## Package and dependency rules
 
-Future capabilities belong beside `generation` under `features`: for example,
-`documents`, `conversations`, `actions`, and `evaluation`. Shared technical
-concerns stay in `core` or `http`. A feature must not import another feature's
-implementation files; it may depend on that feature's documented contracts or
-events.
+- `core` contains cross-cutting technical infrastructure, not product use cases.
+- `http` owns shared HTTP concerns such as middleware, exception handlers, and
+  health routes.
+- Each `features/<name>` package owns its API adapter, use cases, schemas, and
+  persistence/retrieval code. Add nested packages as a feature grows; do not
+  create empty `domain`, `application`, or `infrastructure` layers by template.
+- `features/auth/` is a requested scaffold only. It is not imported by the
+  application and provides no login, token validation, or authorization.
+- Controllers validate HTTP input, invoke a use case, and map results/errors to
+  HTTP responses. The conversation controller currently coordinates part of
+  the chat workflow; extract that orchestration behind a conversation service
+  before adding more workflow branches.
+- A feature must not import another feature's controller/router. Cross-feature
+  calls should use a service or an explicit dependency provider, with the
+  dependency direction kept visible.
+- Repositories own queries and persistence mapping. The intended boundary is
+  for one service/use case to own each transaction; commits are currently
+  spread across conversation controllers, services, and repositories and
+  should be consolidated before adding multi-step operations.
+- `main.py` is the composition root. Keep provider construction, settings,
+  database lifecycle, routers, and middleware wiring here rather than in
+  feature modules.
 
-## Request flow
+## Request and data flow
 
 ```text
-Next.js → POST /api/v1/generations → generation router → GenerateText service
-       → LanguageModel port → provider adapter → local Ollama or NVIDIA NIM
+Next.js
+  ├── /api/v1/conversations → conversation HTTP adapter/service
+  │     ├── knowledge service → persisted Chroma retrieval index
+  │     └── generation port → Ollama or NVIDIA NIM adapter
+  └── /api/v1/knowledge/documents → knowledge HTTP adapter/service
+        ├── PostgreSQL metadata
+        ├── persistent uploaded originals
+        └── Chroma index
 ```
 
-The HTTP router validates untrusted input and converts it into a feature
-command. The service depends on the `LanguageModel` port. Provider adapters
-encapsulate LangChain and provider-specific types. The response is converted
-back to an HTTP DTO at the router boundary.
+Use `/api/v1` for business resources; keep health and operational endpoints
+outside that namespace. Keep provider-specific SDK types behind adapters and
+keep source provenance attached from retrieval through the assistant message.
+Remote processing requires the existing explicit approval flow.
 
-## Runtime boundaries
+## Runtime and deployment
 
-- Business resources use `/api/v1`; health and service metadata remain outside
-  it.
-- Errors use RFC 9457 Problem Details. Responses and logs never include model
-  prompts, provider messages, stack traces, documents, or credentials.
-- `X-Request-ID` is accepted when valid or generated and returned on every HTTP
-  response. Logs contain only route and request metadata.
-- OpenAPI, Swagger UI, and Prometheus metrics exist only in `APP_ENV=local`.
-- Generation is disabled by default. Ollama remains the default provider;
-  NVIDIA NIM can be selected explicitly. In production, generation requires
-  an enablement flag, the selected provider's configuration, and
-  `GENERATION_API_KEY`. This is a deployment safeguard, not a substitute for
-  product identity and authorization.
-- The readiness endpoint confirms application startup only. It does not probe
-  the selected model provider, reveal dependency state, or claim that a model
-  is available.
+- Settings are typed in `core/config.py`; secrets use `SecretStr`. Local
+  defaults belong in `.env.example`, never in committed secret files.
+- The database URL is required. The API checks database connectivity during
+  startup and disposes its engine during shutdown, including failed startup.
+- Alembic migrations are packaged with the API image but are **not** run by
+  application startup. Apply migrations as a one-off deployment step before
+  deploying code that depends on the new schema.
+- `KNOWLEDGE_STORAGE_PATH` must be a persistent mounted volume in deployments.
+  The Chroma index and uploaded originals need a deliberate backup/restore and
+  multi-instance strategy before scaling API replicas.
+- Linux installs use CPU-only PyTorch for document embeddings. Model inference
+  remains delegated to Ollama or NVIDIA NIM; introduce a GPU dependency profile
+  only if embedding inference moves into the API.
+- The container runs as a non-root user and has a readiness health check.
+  Production deployment must set trusted hosts, database credentials,
+  persistent storage, resource limits, and network/access controls explicitly.
+- Structured logs and Problem Details responses must not expose prompts,
+  document contents, provider credentials, or raw provider errors.
 
-## What production-ready means here
+## Production readiness still required
 
-This is a production-quality service foundation: reproducible package metadata,
-Python 3.13, container hardening, safe defaults, validation, tests, and bounded
-observability. It is not ready to accept multi-user legal or compliance traffic.
-That requires identity and authorization, rate limits, retention policy, a
-private operations interface, deployment configuration, and grounded retrieval
-with citations.
+1. Authentication, authorization, tenant/workspace isolation, and rate limits.
+2. Defined database transaction ownership and migrations tested against a
+   clean PostgreSQL database.
+3. Persistent/replicated document-index operations, backup/restore, and
+   per-file processing visibility.
+4. A private operational metrics interface, data retention policy, and
+   deployment-specific secret management.
+5. Retrieval and answer evaluation using reviewed, versioned test data.
 
 ## Related decisions
 

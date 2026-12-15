@@ -1,0 +1,50 @@
+NORTHSTAR OUTFITTERS
+Company profile and customer support
+SAMPLE DOCUMENT - FICTIONAL COMPANY
+Policy and product details are invented for software testing.
+
+ABOUT THE COMPANY
+
+Northstar Outfitters is a fictional direct-to-consumer ecommerce retailer
+based in Portland, Oregon. It sells practical outdoor accessories for day
+hikes, weekend camping, and everyday travel. The company operates an online
+store and ships from one warehouse in Portland.
+
+This sample knowledge base describes five example products and a small set
+of example order records. It does not connect to a live inventory, order,
+shipping, or payment system. Prices and policies are sample data only.
+
+CUSTOMER SUPPORT
+
+Support hours: Monday through Friday, 8:00 a.m. to 5:00 p.m. Pacific Time,
+excluding U.S. federal holidays.
+
+Support portal: northstaroutfitters.example/support
+
+Typical response time: within one business day. Requests received outside
+support hours are handled on the next business day.
+
+For an order question, include the sample order ID shown in the order
+confirmation. Do not include full payment-card numbers, passwords, or other
+sensitive credentials in a support request.
+
+BUSINESS FACTS
+
+Company name: Northstar Outfitters, Inc.
+Business model: online retail
+Headquarters: Portland, Oregon, United States
+Fulfillment location: Portland, Oregon
+Current sample-data revision: December 1, 2026
+Currency: U.S. dollars
+
+The sample store accepts orders for delivery to addresses in the contiguous
+United States only. It has no retail storefronts. Product availability in
+these documents is illustrative and does not represent live inventory.
+
+HOW TO USE THIS SAMPLE
+
+Use the product catalog for product specifications and listed prices. Use
+the shipping policy for delivery fees and processing estimates. Use the
+returns and warranty policy for eligibility and refund timing. The support
+FAQ contains sample order calculations that refer to the same rules.
+

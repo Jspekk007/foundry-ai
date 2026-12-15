@@ -1,5 +1,6 @@
 """LangChain-backed Ollama adapter for the generation feature."""
 
+from collections.abc import AsyncIterator
 from typing import Any, NoReturn
 
 import httpx
@@ -30,22 +31,13 @@ class OllamaLanguageModel:
             async_client_kwargs={"timeout": timeout_seconds},
         )
 
+    @property
+    def model_id(self) -> str:
+        return self._model_id
+
     async def generate(self, command: GenerateTextCommand) -> GeneratedText:
-        messages: list[BaseMessage] = []
-        for message in command.messages:
-            if message.role == "user":
-                messages.append(HumanMessage(content=message.content))
-            elif message.role == "assistant":
-                messages.append(AIMessage(content=message.content))
-            else:
-                messages.append(SystemMessage(content=message.content))
-
-        options: dict[str, Any] = {}
-        if command.options.temperature is not None:
-            options["temperature"] = command.options.temperature
-        if command.options.max_output_tokens is not None:
-            options["num_predict"] = command.options.max_output_tokens
-
+        messages = self._messages(command)
+        options = self._options(command)
         model = self._chat_model.bind(options=options) if options else self._chat_model
         try:
             response = await model.ainvoke(messages)
@@ -61,6 +53,43 @@ class OllamaLanguageModel:
             model_id=self._provider_model_id(response.response_metadata),
             usage=self._token_usage(response.usage_metadata),
         )
+
+    async def stream(self, command: GenerateTextCommand) -> AsyncIterator[str]:
+        messages = self._messages(command)
+        options = self._options(command)
+        model = self._chat_model.bind(options=options) if options else self._chat_model
+        try:
+            async for chunk in model.astream(messages):
+                text = self._chunk_text(chunk.content)
+                if text:
+                    yield text
+        except httpx.RequestError as error:
+            raise GenerationUnavailableError from error
+        except ConnectionError as error:
+            raise GenerationUnavailableError from error
+        except Exception as error:
+            self._raise_provider_error(error)
+
+    @staticmethod
+    def _messages(command: GenerateTextCommand) -> list[BaseMessage]:
+        messages: list[BaseMessage] = []
+        for message in command.messages:
+            if message.role == "user":
+                messages.append(HumanMessage(content=message.content))
+            elif message.role == "assistant":
+                messages.append(AIMessage(content=message.content))
+            else:
+                messages.append(SystemMessage(content=message.content))
+        return messages
+
+    @staticmethod
+    def _options(command: GenerateTextCommand) -> dict[str, Any]:
+        options: dict[str, Any] = {}
+        if command.options.temperature is not None:
+            options["temperature"] = command.options.temperature
+        if command.options.max_output_tokens is not None:
+            options["num_predict"] = command.options.max_output_tokens
+        return options
 
     def _provider_model_id(self, metadata: dict[str, Any] | None) -> str:
         if metadata is None:
@@ -80,19 +109,24 @@ class OllamaLanguageModel:
 
     @staticmethod
     def _text_content(content: Any) -> str:
-        if isinstance(content, str) and content:
+        text = OllamaLanguageModel._chunk_text(content)
+        if text:
+            return text
+        raise GenerationError
+
+    @staticmethod
+    def _chunk_text(content: Any) -> str:
+        if isinstance(content, str):
             return content
         if isinstance(content, list):
-            text = "".join(
+            return "".join(
                 block["text"]
                 for block in content
                 if isinstance(block, dict)
                 and block.get("type") == "text"
                 and isinstance(block.get("text"), str)
             )
-            if text:
-                return text
-        raise GenerationError
+        return ""
 
     @staticmethod
     def _token_usage(metadata: Any) -> TokenUsage | None:

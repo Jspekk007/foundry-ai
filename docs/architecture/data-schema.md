@@ -1,9 +1,16 @@
 # Data Schema: Corporate Compliance & Contract Management
 
-This document proposes a data model for the **Foundry AI** knowledge engine.
-It is designed for complex legal and financial documents and high-precision
-retrieval. PostgreSQL/pgvector is selected, but no schema or migration has been
-implemented yet; refine these fields with the first persistence use case.
+This document records the current persistence boundary and a proposed future
+data model for the **Foundry AI** knowledge engine. The current PostgreSQL
+schema persists conversations, messages, feedback, and knowledge-document
+metadata through Alembic migrations. Uploaded originals and the current
+retrieval index are stored outside PostgreSQL; document vectors are indexed in
+Chroma, not pgvector.
+
+The legal-document and structured-extraction fields below are proposals, not
+implemented schema. Refine them against a selected customer workflow before
+adding migrations. See `apps/api/migrations/versions/` for the authoritative
+current database schema.
 
 ## Core Design Principles
 
@@ -50,16 +57,19 @@ The granular segments of a document used for RAG.
 
 ---
 
-## Technical Implementation
+## Proposed Technical Direction
 
 ### Persistence
-- **Database:** PostgreSQL with the `pgvector` extension.
-- **ORM:** SQLAlchemy 2.0 (Asynchronous).
-- **Migrations:** Alembic for versioned schema changes.
+- **Database:** PostgreSQL. The current schema is managed with Alembic.
+- **ORM:** SQLAlchemy asynchronous models and sessions.
+- **Vector storage:** pgvector is a future direction; the current document
+  retrieval index uses Chroma.
 
 ### Vector Strategy
-- **Model:** We will utilize an embedding model (via Ollama or Bedrock) to generate vectors for the `content` and `summary` fields.
-- **Search:** We will prioritize "Hybrid Search"—combining semantic similarity (Vector) with filtered metadata (SQL) for high-precision legal retrieval.
+- **Model:** Choose and evaluate an embedding model for `content` and any
+  future summaries before persisting new vector fields.
+- **Search:** Hybrid search—combining semantic similarity with metadata
+  filters—is a future capability, not part of the current schema.
 
 ### Chunking Strategy: Context-Aware
 Instead of fixed-size windows, we will implement **Semantic Chunking**:
