@@ -1,3 +1,5 @@
+import logging
+from collections.abc import AsyncIterator
 from types import SimpleNamespace
 from typing import Any, ClassVar
 
@@ -11,6 +13,7 @@ from foundry_ai.features.generation.contracts import (
     GenerationOptions,
     PromptMessage,
 )
+from foundry_ai.features.generation.errors import InvalidGenerationRequestError
 from foundry_ai.features.generation.nvidia import NvidiaLanguageModel
 from foundry_ai.features.generation.service import GenerateText
 from foundry_ai.main import create_app
@@ -52,6 +55,11 @@ class FakeChatOpenAI:
             },
         )
 
+    async def astream(self, messages: list[Any]) -> AsyncIterator[SimpleNamespace]:
+        self.messages = messages
+        yield SimpleNamespace(content="Generated ")
+        yield SimpleNamespace(content="by NVIDIA")
+
 
 @pytest.mark.asyncio
 async def test_nvidia_adapter_uses_openai_compatible_chat_api(
@@ -87,6 +95,62 @@ async def test_nvidia_adapter_uses_openai_compatible_chat_api(
     assert chat_model.messages[0].content == "Hello"
     assert result.usage is not None
     assert result.usage.total_tokens == 7
+
+
+@pytest.mark.asyncio
+async def test_nvidia_adapter_streams_text_chunks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "foundry_ai.features.generation.nvidia.ChatOpenAI", FakeChatOpenAI
+    )
+    model = NvidiaLanguageModel(
+        api_key=SecretStr("test-key"),
+        base_url="https://integrate.api.nvidia.com/v1",
+        model_id="nvidia/test-model",
+        timeout_seconds=30,
+    )
+
+    chunks = [
+        chunk
+        async for chunk in model.stream(
+            GenerateTextCommand(
+                messages=(PromptMessage(role="user", content="Hello"),),
+                options=GenerationOptions(),
+            )
+        )
+    ]
+
+    assert chunks == ["Generated ", "by NVIDIA"]
+    assert model.model_id == "nvidia/test-model"
+
+
+def test_nvidia_provider_error_logs_safe_upstream_metadata(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    class ProviderError(Exception):
+        status_code = 404
+        request_id = "provider-request-123"
+
+    model = NvidiaLanguageModel(
+        api_key=SecretStr("test-key"),
+        base_url="https://integrate.api.nvidia.com/v1",
+        model_id="nvidia/test-model",
+        timeout_seconds=30,
+    )
+
+    with (
+        caplog.at_level(logging.WARNING, logger="foundry.generation"),
+        pytest.raises(InvalidGenerationRequestError),
+    ):
+        model._raise_provider_error(ProviderError("sensitive provider detail"))
+
+    record = caplog.records[0]
+    assert record.__dict__["model_id"] == "nvidia/test-model"
+    assert record.__dict__["upstream_status_code"] == 404
+    assert record.__dict__["upstream_request_id"] == "provider-request-123"
+    assert record.__dict__["exception_type"] == "ProviderError"
+    assert "sensitive provider detail" not in record.getMessage()
 
 
 def test_nvidia_provider_requires_key_and_model() -> None:
@@ -151,3 +215,7 @@ def test_app_selects_nvidia_provider_without_ollama_configuration() -> None:
 
     assert isinstance(app.state.generation_service, GenerateText)
     assert isinstance(app.state.generation_service.model, NvidiaLanguageModel)
+    assert set(app.state.generation_services) == {
+        "nvidia/test-model",
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+    }

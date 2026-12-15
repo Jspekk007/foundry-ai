@@ -27,8 +27,11 @@ services:
     environment:
       APP_ENV: production
       DATABASE_URL: postgresql+asyncpg://foundry:foundry-local@postgres:5432/foundry
+      KNOWLEDGE_STORAGE_PATH: /var/lib/foundry/knowledge
     ports:
       - "8000:8000"
+    volumes:
+      - knowledge_data:/var/lib/foundry/knowledge
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,3 +54,4 @@ services:
 
 volumes:
   postgres_data:
+  knowledge_data:

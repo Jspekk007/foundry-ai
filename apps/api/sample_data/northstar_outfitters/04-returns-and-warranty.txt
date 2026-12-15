@@ -1,0 +1,62 @@
+NORTHSTAR OUTFITTERS
+Returns, refunds, and warranty policy
+SAMPLE DOCUMENT - FICTIONAL POLICY
+Policy revision: December 1, 2026
+
+RETURN WINDOW
+
+Eligible items may be returned within 30 calendar days after delivery.
+Returned items must be unused, unwashed, and in resalable condition with
+their original tags and packaging.
+
+Items marked final sale, gift cards, personalized items, and used or washed
+items are not eligible for a standard return. A product with a confirmed
+manufacturing defect may still be reviewed under the limited warranty.
+
+HOW TO START A RETURN
+
+Submit a return request through northstaroutfitters.example/support. Include
+the sample order ID, the item SKU, and the reason for the return. Support
+will provide return instructions after confirming eligibility. Do not mail
+a return before receiving those instructions.
+
+RETURN SHIPPING AND REFUNDS
+
+For a change-of-mind return, the customer pays return shipping. Original
+outbound shipping charges are not refundable for a change-of-mind return.
+If the store sent the wrong item or the item arrived damaged, contact support
+before returning it; support will explain the next steps.
+
+After the return reaches the warehouse, allow up to five business days for
+inspection. Approved refunds are sent to the original payment method.
+Financial institutions may take an additional five to ten business days to
+show the credit. Therefore, a refund may take up to 15 business days after
+warehouse receipt to appear.
+
+Gift purchases may be refunded as store credit when proof of purchase is
+provided. Exchanges are handled by returning the original item and placing a
+new order; the sample store does not reserve replacement inventory.
+
+ONE-YEAR LIMITED WARRANTY
+
+The Mesa 24L Daypack, Cinder 16 oz Camp Mug, Summit 300 Lantern, Switchback
+Trekking Poles, and Cairn Packable Rain Shell include a one-year limited
+warranty beginning on the delivery date.
+
+The warranty covers defects in materials or workmanship under normal
+intended use. To request review, contact support within the warranty period
+and provide the order ID, product SKU, a description of the defect, and clear
+photos when possible.
+
+The warranty does not cover ordinary wear, accidental damage, misuse,
+improper care, unauthorized repair, or modifications. A warranty review is
+not an automatic approval for replacement or refund.
+
+IMPORTANT DISTINCTIONS
+
+- The 30-day return window starts on the delivery date.
+- The one-year warranty also starts on the delivery date.
+- A used item is not eligible for a standard change-of-mind return.
+- A possible manufacturing defect should be submitted for warranty review.
+- Refund timing starts after the warehouse receives the return.
+

@@ -23,6 +23,9 @@ from foundry_ai.features.conversation.models.message_status import MessageStatus
 
 if TYPE_CHECKING:
     from foundry_ai.features.conversation.models.conversation import Conversation
+    from foundry_ai.features.conversation.models.message_feedback import (
+        MessageFeedback,
+    )
 
 
 class Message(Base):
@@ -82,6 +85,13 @@ class Message(Base):
         nullable=False,
     )
 
+    sources: Mapped[list[dict]] = mapped_column(
+        JSON,
+        default=list,
+        server_default=text("'[]'::json"),
+        nullable=False,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.clock_timestamp(),
@@ -104,4 +114,9 @@ class Message(Base):
 
     conversation: Mapped["Conversation"] = relationship(
         back_populates="messages",
+    )
+    feedback: Mapped["MessageFeedback | None"] = relationship(
+        back_populates="message",
+        cascade="all, delete-orphan",
+        uselist=False,
     )

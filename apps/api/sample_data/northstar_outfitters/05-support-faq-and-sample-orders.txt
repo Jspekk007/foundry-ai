@@ -1,0 +1,72 @@
+NORTHSTAR OUTFITTERS
+Customer support FAQ and sample orders
+SAMPLE DOCUMENT - FICTIONAL QUESTIONS AND RECORDS
+FAQ revision: December 1, 2026
+
+PRODUCT QUESTIONS
+
+Q: Does the Cinder 16 oz Camp Mug have a leakproof lid?
+A: No. It includes a screw-top splash-resistant lid, but the lid is not
+   leakproof. Keep the mug upright when it contains liquid.
+
+Q: Are batteries included with the Summit 300 Lantern?
+A: No. It requires three AA batteries, which are not included. The lantern
+   is not rechargeable.
+
+Q: Does the Mesa 24L Daypack include a rain cover?
+A: No. The rain cover is not included. The pack is water-resistant, not
+   waterproof.
+
+Q: What is the largest laptop that fits the Mesa Daypack sleeve?
+A: The padded sleeve fits devices up to 14 inches.
+
+Q: Are Switchback Trekking Poles sold individually?
+A: No. They are sold as a pair, and the package includes two poles.
+
+SHIPPING QUESTIONS
+
+Q: When does the free standard shipping threshold apply?
+A: Standard shipping is free when the merchandise subtotal is at least
+   $75.00 after discounts and before sales tax. Below $75.00, it costs $6.95.
+
+Q: How long does standard shipping take?
+A: Warehouse processing normally takes one to two business days. After the
+   package ships, standard carrier transit is estimated at four to six
+   business days. These are separate estimates, not a delivery guarantee.
+
+Q: Does expedited shipping guarantee arrival in two days?
+A: No. The estimate is two business days of carrier transit after shipment.
+   Processing time comes first, and the estimate is not guaranteed.
+
+RETURNS AND REFUNDS
+
+Q: Can an unused item be returned?
+A: An eligible unused, unwashed item in resalable condition may be returned
+   within 30 calendar days after delivery. Final-sale items, gift cards, and
+   personalized items are excluded from standard returns.
+
+Q: How long does a refund take?
+A: The warehouse may take up to five business days to inspect a return.
+   After approval, the refund is sent to the original payment method. A bank
+   may need another five to ten business days to show the credit.
+
+SAMPLE ORDER RECORDS
+
+NS-10428
+Items: one NFO-DP24 Mesa 24L Daypack, $84.00; one NFO-MUG16 Cinder Camp Mug,
+$24.00.
+Merchandise subtotal: $108.00 before sales tax.
+Sample shipping method: standard.
+Sample shipping charge: $0.00 because the subtotal is at least $75.00.
+
+NS-10429
+Items: one NFO-LANT300 Summit 300 Lantern, $39.00; one NFO-MUG16 Cinder
+Camp Mug, $24.00.
+Merchandise subtotal: $63.00 before sales tax.
+Sample shipping method: standard.
+Sample shipping charge: $6.95 because the subtotal is below $75.00.
+
+These records exist only to test document retrieval and arithmetic. They
+contain no real customer information and are not connected to an order
+management system.
+

@@ -1,0 +1,63 @@
+NORTHSTAR OUTFITTERS
+Shipping and order fulfillment policy
+SAMPLE DOCUMENT - FICTIONAL POLICY
+Policy revision: December 1, 2026
+
+SERVICE AREA
+
+The sample store ships to street addresses in the contiguous United States.
+It does not ship to Alaska, Hawaii, U.S. territories, P.O. boxes, APO/FPO
+addresses, or international destinations.
+
+ORDER PROCESSING
+
+Orders are normally processed within one to two business days. Business days
+are Monday through Friday, excluding U.S. federal holidays. Processing time
+is separate from carrier transit time.
+
+An expedited order placed before 11:00 a.m. Pacific Time on a business day
+may be processed that day. Orders placed after the cutoff, on weekends, or
+on holidays begin processing on the next business day. Same-day processing
+is not guaranteed during unusually high order volume.
+
+SHIPPING METHODS AND FEES
+
+Standard shipping:
+- $6.95 when the merchandise subtotal is below $75.00.
+- Free when the merchandise subtotal is $75.00 or more.
+- The threshold is calculated after discounts and before sales tax.
+- Estimated carrier transit is four to six business days after shipment.
+
+Expedited shipping:
+- $14.95 per order.
+- Estimated carrier transit is two business days after shipment.
+- The 11:00 a.m. Pacific Time processing cutoff applies.
+- The estimate is not a guaranteed delivery date.
+
+Shipping estimates begin after warehouse processing. Weekends and holidays
+do not count as business days. Severe weather, carrier delays, or incorrect
+address details may extend the estimate.
+
+TRACKING AND ADDRESS CHANGES
+
+A shipment confirmation with a tracking link is sent after the carrier
+accepts the package. Tracking may take up to 24 hours to show its first scan.
+
+A customer may request cancellation within one hour of placing an order.
+Cancellation is possible only if warehouse picking has not started. The
+sample store cannot guarantee changes to an order or delivery address after
+the package enters picking or has shipped.
+
+EXAMPLE SHIPPING CALCULATIONS
+
+Order NS-10428 contains one Mesa 24L Daypack at $84.00 and one Cinder Camp
+Mug at $24.00. Its merchandise subtotal is $108.00 before tax, so standard
+shipping is free.
+
+Order NS-10429 contains one Summit 300 Lantern at $39.00 and one Cinder Camp
+Mug at $24.00. Its merchandise subtotal is $63.00 before tax, so standard
+shipping costs $6.95.
+
+These order IDs are fictional examples. They do not refer to real customers
+or live shipments.
+

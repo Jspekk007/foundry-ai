@@ -1,0 +1,38 @@
+.page {
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--spacing-10) var(--spacing-8);
+}
+
+.header {
+  max-width: 1000px;
+  margin: 0 auto var(--spacing-8);
+
+  h1 {
+    margin: var(--spacing-1) 0 var(--spacing-2);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.04em;
+  }
+
+  > p:last-child {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: var(--spacing-6) var(--spacing-4);
+  }
+}

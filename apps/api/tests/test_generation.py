@@ -1,4 +1,5 @@
 import os
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 import pytest
@@ -15,8 +16,14 @@ from foundry_ai.main import create_app
 
 @dataclass
 class FakeLanguageModel:
+    model_id: str = "test-model"
+
     async def generate(self, command: GenerateTextCommand) -> GeneratedText:
-        return GeneratedText(text="Generated answer", model_id="test-model")
+        return GeneratedText(text="Generated answer", model_id=self.model_id)
+
+    async def stream(self, command: GenerateTextCommand) -> AsyncIterator[str]:
+        yield "Generated "
+        yield "answer"
 
 
 def _get_test_database_url() -> str:
@@ -44,10 +51,14 @@ def test_generation_response_is_explicitly_ungrounded() -> None:
             "/api/v1/generations",
             json={"messages": [{"role": "user", "content": "Hello"}]},
         )
+        models_response = client.get("/api/v1/generations/models")
 
     assert response.status_code == 200
     assert response.json()["text"] == "Generated answer"
     assert response.json()["grounding_status"] == "not_grounded"
+    assert models_response.status_code == 200
+    assert models_response.json()["default_model_id"] == "test-model"
+    assert models_response.json()["items"][0]["id"] == "test-model"
 
 
 def test_generation_requires_a_user_message() -> None:

@@ -4,9 +4,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from foundry_ai.features.conversation.exceptions.exceptions import (
     ConversationNotFoundError,
+    MessageNotFoundError,
 )
 from foundry_ai.features.conversation.models.conversation import Conversation
 from foundry_ai.features.conversation.models.message import Message
+from foundry_ai.features.conversation.models.message_feedback import MessageFeedback
 from foundry_ai.features.conversation.models.message_role import MessageRole
 from foundry_ai.features.conversation.repositories.conversation_repository import (
     ConversationRepository,
@@ -72,3 +74,30 @@ class ConversationService:
             raise ConversationNotFoundError(conversation_id)
 
         return await self.message_repository.get_by_conversation(conversation_id)
+
+    async def save_message_feedback(
+        self,
+        conversation_id: UUID,
+        message_id: UUID,
+        useful: bool,
+        comment: str | None,
+    ) -> MessageFeedback:
+        message = await self.message_repository.get_by_id(message_id)
+        if message is None or message.conversation_id != conversation_id:
+            raise MessageNotFoundError(message_id)
+        if message.role is not MessageRole.ASSISTANT:
+            raise ValueError("Feedback can only be submitted for assistant messages.")
+
+        if message.feedback is None:
+            feedback = await self.message_repository.create_feedback(
+                message=message,
+                useful=useful,
+                comment=comment,
+            )
+        else:
+            feedback = message.feedback
+            feedback.useful = useful
+            feedback.comment = comment
+
+        await self.session.commit()
+        return feedback

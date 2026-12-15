@@ -10,4 +10,4 @@ if [[ ! -x "$UV" ]]; then
 fi
 
 cd "$API_DIR"
-exec "$UV" run --locked --group dev alembic upgrade head
+exec "$UV" run --locked --group dev --extra knowledge alembic upgrade head
