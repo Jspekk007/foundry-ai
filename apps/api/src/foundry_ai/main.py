@@ -18,6 +18,7 @@ from foundry_ai.features.generation.ollama import OllamaLanguageModel
 from foundry_ai.features.generation.ports import LanguageModel
 from foundry_ai.features.generation.router import router as generation_router
 from foundry_ai.features.generation.service import GenerateText
+from foundry_ai.features.knowledge.controller import router as knowledge_router
 from foundry_ai.http.errors import register_exception_handlers
 from foundry_ai.http.middleware import RequestContextMiddleware
 from foundry_ai.http.router import router as http_router
@@ -32,28 +33,46 @@ def create_app(
     app_settings = settings or get_settings()
     configure_logging(app_settings.log_level)
 
-    if app_settings.generation_enabled and language_model is None:
-        if app_settings.generation_provider == "nvidia":
+    generation_service: GenerateText | None = None
+    generation_services: dict[str, GenerateText] = {}
+    if app_settings.generation_enabled:
+        if language_model is not None:
+            generation_service = GenerateText(language_model)
+            generation_services[language_model.model_id] = generation_service
+        elif app_settings.generation_provider == "nvidia":
             nvidia_api_key = app_settings.nvidia_api_key
             nvidia_model = app_settings.nvidia_model
             if nvidia_api_key is None or nvidia_model is None:
                 raise ValueError("NVIDIA model configuration was not validated.")
-            language_model = NvidiaLanguageModel(
+            default_model = NvidiaLanguageModel(
                 api_key=nvidia_api_key,
                 base_url=str(app_settings.nvidia_base_url),
                 model_id=nvidia_model,
                 timeout_seconds=app_settings.nvidia_timeout_seconds,
             )
+            generation_service = GenerateText(default_model)
+            generation_services[default_model.model_id] = generation_service
+            fast_model_id = app_settings.nvidia_fast_model
+            if fast_model_id != default_model.model_id:
+                fast_model = NvidiaLanguageModel(
+                    api_key=nvidia_api_key,
+                    base_url=str(app_settings.nvidia_base_url),
+                    model_id=fast_model_id,
+                    timeout_seconds=app_settings.nvidia_timeout_seconds,
+                )
+                generation_services[fast_model_id] = GenerateText(fast_model)
         else:
             ollama_base_url = app_settings.ollama_base_url
             ollama_model = app_settings.ollama_model
             if ollama_base_url is None or ollama_model is None:
                 raise ValueError("Ollama model configuration was not validated.")
-            language_model = OllamaLanguageModel(
+            default_model = OllamaLanguageModel(
                 base_url=str(ollama_base_url),
                 model_id=ollama_model,
                 timeout_seconds=app_settings.ollama_timeout_seconds,
             )
+            generation_service = GenerateText(default_model)
+            generation_services[default_model.model_id] = generation_service
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
@@ -64,12 +83,11 @@ def create_app(
         application.state.db_engine = engine
         application.state.db_session_factory = session_factory
 
-        async with engine.connect() as connection:
-            await connection.execute(text("SELECT 1"))
-
-        application.state.is_ready = True
-
         try:
+            async with engine.connect() as connection:
+                await connection.execute(text("SELECT 1"))
+
+            application.state.is_ready = True
             yield
         finally:
             application.state.is_ready = False
@@ -86,14 +104,12 @@ def create_app(
     )
     app.state.settings = app_settings
     app.state.is_ready = False
-    app.state.generation_service = (
-        GenerateText(language_model)
-        if app_settings.generation_enabled and language_model is not None
-        else None
-    )
+    app.state.generation_service = generation_service
+    app.state.generation_services = generation_services
 
     app.include_router(http_router)
     app.include_router(conversation_router)
+    app.include_router(knowledge_router)
     if app_settings.generation_enabled:
         app.include_router(generation_router)
     register_exception_handlers(app)
@@ -104,7 +120,7 @@ def create_app(
             CORSMiddleware,
             allow_origins=app_settings.cors_origins,
             allow_credentials=False,
-            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             allow_headers=[
                 "Content-Type",
                 "Authorization",

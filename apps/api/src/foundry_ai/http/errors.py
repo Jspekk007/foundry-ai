@@ -71,6 +71,28 @@ def register_exception_handlers(app: FastAPI) -> None:
             title = HTTPStatus(exc.status_code).phrase
         except ValueError:
             title = "HTTP error"
+
+        approval_detail: object = exc.detail
+        if (
+            exc.status_code == 409
+            and isinstance(approval_detail, dict)
+            and approval_detail.get("code") == "external_approval_required"
+        ):
+            approval_message = approval_detail.get("message")
+            if not isinstance(approval_message, str):
+                approval_message = None
+        else:
+            approval_message = None
+
+        if approval_message is not None:
+            return problem_response(
+                status=exc.status_code,
+                problem_type="external-approval-required",
+                title=title,
+                detail=approval_message,
+                code="external_approval_required",
+            )
+
         return problem_response(
             status=exc.status_code,
             problem_type="http-error",

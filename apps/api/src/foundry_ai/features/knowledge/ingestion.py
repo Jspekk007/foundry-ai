@@ -74,7 +74,10 @@ def parse_json(file_path: Path) -> str:
     import json
 
     with file_path.open(encoding="utf-8") as f:
-        data = json.load(f)
+        if file_path.suffix.lower() == ".jsonl":
+            data = [json.loads(line) for line in f if line.strip()]
+        else:
+            data = json.load(f)
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 

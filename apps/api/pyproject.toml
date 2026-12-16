@@ -9,12 +9,14 @@ description = "Foundry AI's FastAPI backend"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  "alembic>=1.20.1",
   "asyncpg>=0.32.0",
   "fastapi>=0.165,<0.166",
   "langchain-ollama>=1.1,<1.2",
   "langchain-openai>=1.1,<1.2",
   "openai>=2.0,<3",
   "prometheus-fastapi-instrumentator>=8.1,<8.2",
+  "python-multipart>=0.0.20,<1.0",
   "pydantic-settings>=2.16,<2.17",
   "sqlalchemy[asyncio]>=2.1.9",
   "uvicorn[standard]>=0.54,<0.55",
@@ -27,11 +29,11 @@ knowledge = [
   "pandas>=2.0,<4.0",
   "pdfplumber>=0.9,<1.0",
   "sentence-transformers>=3.0,<6.0",
+  "torch>=2.0,<3.0",
 ]
 
 [dependency-groups]
 dev = [
-  "alembic>=1.20.1",
   "bandit>=1.9.4",
   "debugpy>=1.8.22",
   "httpx>=0.28,<0.29",
@@ -47,6 +49,15 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/foundry_ai"]
 
+[tool.uv.sources]
+# Current embedding workloads use CPU; GPU inference is provided by model APIs.
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.pytest.ini_options]
 addopts = "-q"
 testpaths = ["tests"]
@@ -56,6 +67,7 @@ asyncio_mode = "auto"
 target-version = "py313"
 line-length = 88
 src = ["src", "tests"]
+extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

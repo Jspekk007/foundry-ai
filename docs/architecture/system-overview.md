@@ -2,65 +2,66 @@
 
 ## Scope and current status
 
-Foundry AI is an enterprise knowledge and operations copilot focused on
-compliance and contract workflows. The selected stack is a TypeScript Next.js
-client and a Python FastAPI backend, with LangChain and LangGraph for AI
-workflows, PostgreSQL/pgvector for persistence and retrieval, and Ollama or AWS
-Bedrock for model inference.
+Foundry AI is an enterprise knowledge and operations copilot. Compliance and
+contract workflows are the longer-term focus, while the initial customer
+domain remains open. The web app uses a TypeScript Next.js client and a Python
+FastAPI backend. It currently provides chat at `/` and document management at
+`/knowledge`. The API supports
+persisted conversations, document upload and retrieval, streamed grounded
+answers with source metadata, and saved response feedback. Documents are
+indexed in persistent Chroma; generation providers include Ollama and NVIDIA
+NIM.
 
-The current backend slice starts the FastAPI application, validates settings,
-emits structured request logs, returns safe health/info responses, and maps
-failures to RFC 9457 Problem Details. `POST /api/v1/generations` calls the
-configured local Ollama model and returns text clearly marked as ungrounded.
-It is disabled by default and requires an explicit API key when enabled in
-production. It does not yet connect to a database or external business system.
+The service also provides typed configuration, structured request logs, safe
+health/info responses, and RFC 9457 Problem Details. It does not yet
+authenticate users or isolate tenants. LangGraph action workflows, AWS
+Bedrock, and external document connectors remain future work. The product
+page map and prioritized work are tracked in the
+[product roadmap](../product-roadmap.md).
 
 ## Components and responsibilities
 
 | Component | Current responsibility | Planned responsibility |
 | --- | --- | --- |
-| Next.js, React, TypeScript | Frontend application shell | Chat, document workflows, citations, approval UI |
-| FastAPI backend | HTTP boundary, configuration, health checks, generation, request IDs, safe errors | Application orchestration and REST/SSE APIs |
-| Generation feature | Provider-neutral text port and Ollama generation | Bedrock adapter and richer model capabilities |
-| LangGraph workflows | Not implemented | Stateful retrieval, review, and action flows with explicit human approval |
-| PostgreSQL/pgvector | Deferred | Application data, document metadata, chunks, and vector search |
-| Ollama | Local inference provider for the generation endpoint | Managed local inference for development |
-| AWS Bedrock | Future cloud provider | Hosted inference when deployment and data-boundary decisions are made |
+| Next.js, React, TypeScript | Chat and Knowledge Base pages | More complete source inspection, upload lifecycle, and administration UI |
+| FastAPI backend | HTTP boundary, configuration, conversations, knowledge APIs, streaming, request IDs, safe errors | Authentication, authorization, tenant boundaries, and broader orchestration |
+| Generation providers | Ollama and NVIDIA NIM | Additional providers when deployment and data-boundary decisions are made |
+| Knowledge retrieval | Document parsing, embeddings, persistent Chroma index, source metadata | Better provenance, lifecycle visibility, and measured retrieval quality |
+| PostgreSQL | Application persistence | Tenant-aware data model and production operations |
+| LangGraph workflows | Not implemented | Reviewable multi-step research and action flows with explicit human approval |
+| AWS Bedrock | Not implemented | Hosted inference if deployment and data-boundary decisions require it |
 
 ## Request and workflow boundaries
 
 The browser communicates with the backend over HTTP. Business resources belong
-under /api/v1; health and operational endpoints remain outside that namespace.
-Use REST for business requests and Server-Sent Events (SSE) for streamed
-responses. Define SSE event names, error behavior, and cancellation semantics
-when streaming is added.
+under `/api/v1`; health and operational endpoints remain outside that
+namespace. Chat already streams responses. Preserve explicit event/error
+semantics and cancellation behavior as the streaming contract evolves.
 
-The future document workflow should preserve source provenance from extraction
-through retrieval and answer generation. Every answer must cite verifiable
-sources; if evidence is missing, the response should say so. Actions that affect
-external systems, PII, or sensitive company data must pause for explicit human
-approval. LangGraph is the intended stateful workflow engine for these
-multi-step and approval flows.
+Preserve source provenance from extraction through retrieval and answer
+generation. Similarity indicates retrieval relevance, not source credibility
+or answer confidence. Where evidence is missing, the response should say so.
+Actions that affect external systems, PII, or sensitive company data must pause
+for explicit human approval. LangGraph is the intended stateful workflow
+engine for future multi-step and approval flows.
 
-## Document question answering evolution
+## Document question answering: current state and evolution
 
-Treat question answering as observable stages:
+The initial document-grounded chat path is implemented:
 
-1. Accept a document and record its identity and processing status.
-2. Extract text using format-appropriate parsers and retain page/section
-   provenance.
-3. Split extracted content into chunks and attach source metadata.
-4. Create embeddings using the selected model provider.
-5. Store document metadata, chunks, and vectors in PostgreSQL/pgvector.
-6. Retrieve relevant chunks and pass bounded context to the language model.
-7. Return the answer with source references and make retrieval/generation
-   results available for evaluation.
+1. Accept supported document formats and parse their contents.
+2. Split extracted content into chunks, create embeddings, and persist the
+   retrieval index in Chroma.
+3. Retrieve relevant chunks and pass bounded context to the language model.
+4. Return the answer with source names and similarity metadata.
+5. Save helpful/not-helpful feedback for later review.
 
-Parsing, chunking, embedding, retrieval, and generation can each fail or reduce
-answer quality. Keep these stages distinguishable so poor answers can be
-diagnosed. For legal and financial material, preserve values, units, dates,
-tables, and source locations where the task requires them; vector similarity
-alone is not proof.
+The next gaps are visible per-file processing status and recovery, richer
+page/section provenance, document versioning, evidence inspection, and
+retrieval/answer evaluation. Keep parsing, chunking, embedding, retrieval, and
+generation distinguishable so failures can be diagnosed. For legal and
+financial material, preserve values, units, dates, tables, and source
+locations where the task requires them; vector similarity alone is not proof.
 
 ## Safety, evaluation, and traceability
 
@@ -79,8 +80,8 @@ alone is not proof.
 
 The backend is a single modular monolith. It should remain one deployable
 application until a feature has a concrete need for independent scaling,
-security, availability, or release. PostgreSQL, AWS infrastructure, background
-workers, and event brokers should be added when their use cases are implemented.
+security, availability, or release. Background workers and event brokers
+should be added when their use cases are implemented.
 
 Before accepting user traffic, define authentication/authorization, request
 limits, data retention, secret handling, and the management-network policy.

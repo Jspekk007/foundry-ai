@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
 
     database_url: SecretStr
+    knowledge_storage_path: Path = API_ROOT / "var" / "knowledge"
 
     generation_enabled: bool = False
     generation_provider: Literal["ollama", "nvidia"] = "ollama"
@@ -37,6 +38,10 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = Field(default=120, ge=1, le=600)
     nvidia_api_key: SecretStr | None = Field(default=None, min_length=1)
     nvidia_base_url: AnyHttpUrl = AnyHttpUrl("https://integrate.api.nvidia.com/v1")
+    nvidia_fast_model: str = Field(
+        default="nvidia/nemotron-3.5-lightning-30b-a3b",
+        min_length=1,
+    )
     nvidia_model: str | None = Field(default=None, min_length=1)
     nvidia_timeout_seconds: int = Field(default=120, ge=1, le=600)
 

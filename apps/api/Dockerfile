@@ -5,18 +5,22 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    APP_ENV=production
+    APP_ENV=production \
+    KNOWLEDGE_STORAGE_PATH=/var/lib/foundry/knowledge
 
 WORKDIR /app
 
 RUN addgroup --system app && adduser --system --ingroup app app
+RUN mkdir -p /var/lib/foundry/knowledge && chown -R app:app /var/lib/foundry
 
 COPY --from=uv /uv /uvx /bin/
 
 COPY apps/api/pyproject.toml apps/api/uv.lock apps/api/README.md ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --extra knowledge --no-install-project
 COPY apps/api/src ./src
-RUN uv sync --locked --no-dev
+COPY apps/api/alembic.ini ./alembic.ini
+COPY apps/api/migrations ./migrations
+RUN uv sync --locked --no-dev --extra knowledge
 
 ENV PATH="/app/.venv/bin:$PATH"
 

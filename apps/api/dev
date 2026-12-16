@@ -26,18 +26,21 @@ fi
 
 VENV_UV="$API_DIR/.venv/bin/uv"
 if [[ ! -x "$VENV_UV" ]]; then
-    "$VENV_PYTHON" -m pip install --disable-pip-version-check "uv>=0.10,<0.11"
+    "$VENV_PYTHON" -m pip install --disable-pip-version-check "uv==0.10.12"
 fi
 
 export UV_CACHE_DIR="${UV_CACHE_DIR:-$API_DIR/.uv-cache}"
-"$VENV_UV" sync --locked --group dev
+"$VENV_UV" sync --locked --group dev --extra knowledge
 
 if [[ ! -f .env ]]; then
     cp .env.example .env
     echo "Created apps/api/.env from .env.example"
 fi
 
-exec "$VENV_UV" run uvicorn foundry_ai.main:app \
+"$VENV_UV" run --locked --group dev --extra knowledge alembic upgrade head
+
+exec "$VENV_UV" run --locked --group dev --extra knowledge \
+    uvicorn foundry_ai.main:app \
     --host "${HOST:-127.0.0.1}" \
     --port "${PORT:-8000}" \
     --reload \

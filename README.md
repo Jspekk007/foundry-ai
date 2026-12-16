@@ -1,15 +1,19 @@
 # Foundry AI
 
-Foundry AI is a learning-oriented enterprise knowledge and operations copilot
-for compliance and contract workflows. The selected stack is Next.js,
-TypeScript, Python, FastAPI, Pydantic, LangChain, LangGraph, PostgreSQL with
-pgvector, Ollama, and AWS Bedrock.
+Foundry AI is a learning-oriented enterprise knowledge and operations copilot.
+Compliance and contract workflows are the longer-term focus, but the initial
+customer domain remains open. The web app uses Next.js and TypeScript; the API
+uses Python and FastAPI, with PostgreSQL application persistence and a
+persistent Chroma document index. LangGraph, pgvector, and AWS Bedrock remain
+selected future directions.
 
-The implementation is being built in small steps. The API has a production
-quality service foundation: typed configuration, structured logs, RFC 9457
-errors, tests, a non-root container image, and Ollama/NVIDIA NIM generation
-adapters. Persistence, grounded retrieval, Bedrock, and agent workflows are
-future steps.
+The current product foundation includes a streamed chat, a separate Knowledge
+Base page, document-grounded responses with source similarity, and saved
+response feedback. The API also has typed configuration, structured logs,
+RFC 9457 errors, tests, and Ollama/NVIDIA NIM generation adapters. Authentication
+and workspace isolation, a complete upload lifecycle, Bedrock, and agent
+workflows remain future work. See the [product roadmap](docs/product-roadmap.md)
+for the current page map, limitations, and prioritized backlog.
 
 ## Repository layout
 
@@ -21,6 +25,8 @@ apps/
 packages/           reserved shared packages
 infrastructure/     reserved deployment and infrastructure code
 docs/
+  product-roadmap.md  page-by-page product direction and selectable backlog
+  security/           authentication and tenant-isolation learning plan
   architecture/     system and backend architecture
   decisions/        architecture decision records (ADRs)
   learning/         staged project learning path
@@ -28,11 +34,14 @@ docs/
 
 ## Backend quick start
 
-From the repository root, start the API with one command:
+From the repository root, start PostgreSQL and then the API:
 
 ~~~bash
+docker compose -f infrastructure/docker/docker-compose.yml up -d postgres
 ./apps/api/dev
 ~~~
+
+The API launcher applies pending local database migrations before starting.
 
 The launcher requires Python 3.13 and handles the virtual environment,
 editable project install, development tools, and local `.env` setup. It leaves

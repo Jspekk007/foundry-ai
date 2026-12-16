@@ -1,5 +1,18 @@
 export interface ChatRequest {
   message: string;
+  model_id?: string;
+  approve_external_processing?: boolean;
+}
+
+export interface GenerationModelOption {
+  id: string;
+  label: string;
+  speed: "fast" | "deep" | "standard";
+}
+
+export interface GenerationModelsResponse {
+  items: GenerationModelOption[];
+  default_model_id: string;
 }
 
 export interface ChatUsage {
@@ -13,6 +26,16 @@ export interface ChatResponse {
   user_message: MessageResponse;
   assistant_message: MessageResponse;
 }
+
+export type ChatStreamEvent =
+  | {
+      type: "start";
+      user_message: MessageResponse;
+    }
+  | { type: "status"; message: string }
+  | { type: "delta"; text: string }
+  | { type: "complete"; response: ChatResponse }
+  | { type: "error"; detail: string; code?: string };
 
 export interface ConversationSummary {
   id: string;
@@ -38,13 +61,31 @@ export interface MessageResponse {
   model_id: string | null;
   usage: Record<string, unknown> | null;
   sources?: ChatSource[];
+  feedback?: ChatFeedback | null;
   created_at: string;
 }
 
 export interface ChatSource {
+  document_id: string;
   document: string;
-  page?: number | string;
   similarity: number;
+  excerpt?: string | null;
+}
+
+export interface ChatFeedback {
+  id: string;
+  useful: boolean;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface KnowledgeDocument {
+  id: string;
+  filename: string;
+  content_type: string | null;
+  size_bytes: number;
+  chunk_count: number;
+  created_at: string;
 }
 
 export enum MessageRole {
@@ -68,6 +109,7 @@ export interface ChatMessage {
     model_id?: string;
     usage?: ChatUsage | null;
     sources?: ChatSource[];
+    feedback?: ChatFeedback;
   };
 }
 

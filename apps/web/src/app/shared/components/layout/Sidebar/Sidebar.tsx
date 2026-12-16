@@ -24,6 +24,11 @@ export const Sidebar = () => {
         label: "Team Settings",
         icon: "team-settings",
       },
+      knowledge: {
+        href: "/knowledge",
+        label: "Knowledge Base",
+        icon: "content",
+      },
       websets: { href: "/websets", label: "Websets", icon: "websets" },
     },
   } as const;
