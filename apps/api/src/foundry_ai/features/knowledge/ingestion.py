@@ -37,15 +37,34 @@ def parse_text(file_path: Path) -> str:
 
 
 def parse_csv(file_path: Path) -> str:
-    """Read CSV file and return a string representation of rows."""
+    """Read CSV rows as self-describing records for retrieval."""
     import csv
 
-    rows = []
+    rows: list[str] = []
     with file_path.open(newline="", encoding="utf-8", errors="ignore") as f:
-        reader = csv.reader(f)
-        for row in reader:
-            rows.append(",".join(row))
+        reader = csv.DictReader(f)
+        headers = reader.fieldnames or []
+        if headers:
+            rows.append("CSV columns: " + "; ".join(headers))
+        for row_number, row in enumerate(reader, start=1):
+            fields = [
+                f"{header}={_normalize_csv_value(row.get(header))}"
+                for header in headers
+            ]
+            extra_fields = row.get(None)
+            if isinstance(extra_fields, list) and extra_fields:
+                fields.append(
+                    "extra_fields="
+                    + "; ".join(_normalize_csv_value(value) for value in extra_fields)
+                )
+            rows.append(f"CSV record {row_number}: " + "; ".join(fields))
     return "\n".join(rows)
+
+
+def _normalize_csv_value(value: object) -> str:
+    if value is None:
+        return ""
+    return " ".join(str(value).split())
 
 
 def parse_excel(file_path: Path) -> str:

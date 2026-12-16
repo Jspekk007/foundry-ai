@@ -1,0 +1,21 @@
+NORTHSTAR OUTFITTERS — PRODUCT ROADMAP AND PRICING
+Fictional internal planning sample. Snapshot: 2026-11-20. This roadmap refers to the five products in `02-product-catalog.pdf`; it does not introduce additional released SKUs. Prices are synthetic US list prices before tax; promotions may differ.
+
+Released products and current list prices
+- Mesa 24L Daypack (SKU NFO-DP24): $84; padded laptop sleeve; rain cover not included; 1-year limited warranty.
+- Cinder 16 oz Camp Mug (SKU NFO-MUG16): $24; splash-resistant lid that is not leakproof; 1-year limited warranty.
+- Summit 300 Lantern (SKU NFO-LANT300): $39; three AA batteries not included; not rechargeable; 1-year limited warranty.
+- Switchback Trekking Poles (SKU NFO-POLE2): $68 per pair; package includes two poles; 1-year limited warranty.
+- Cairn Packable Rain Shell (SKU NFO-RS01): $92; machine washable on gentle cold; line dry; 1-year limited warranty.
+
+Proposed FY2027 roadmap
+- Mesa rain-cover accessory: discovery only, no committed launch date. Fit testing and supplier review are prerequisites.
+- Rechargeable lantern redesign: concept review only, no approved SKU, price, or launch date. Quality, battery transport, and regulatory review are prerequisites. The released Summit 300 remains battery-powered with three AA batteries and is not rechargeable.
+- Switchback replacement-tip kit: proposed pilot in 2027 Q1, dependent on spare-parts inventory and support training.
+- Repair instruction refresh for Cairn Packable Rain Shell: planned content review in 2027 Q2; current washing instructions remain in effect until an approved revision is published.
+
+Pricing and approval rules
+List-price changes require Commercial and Finance review. Promotions above 20% discount require Chief Commercial Officer approval; promotions above 30% also require CFO approval because of margin impact. Wholesale discount schedules are held in a separate approved contract and must not be inferred from retail price. A target price, draft, or roadmap date is not a released product fact.
+
+FY2026 Q3 synthetic return-rate sample
+The sample return rates are 3.8% for Mesa 24L Daypack, 2.7% for Cinder 16 oz Camp Mug, 2.1% for Summit 300 Lantern, 4.6% for Switchback Trekking Poles, and 5.2% for Cairn Packable Rain Shell. Cairn Packable Rain Shell is highest in this five-product sample. These scenario figures are not audited cohort statistics.

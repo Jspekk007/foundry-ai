@@ -1,17 +1,23 @@
 .avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  :global(span) { width: 16px; height: 16px; }
 }
 
-.avatar-image {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background-color: var(--color-background);
-    overflow: hidden;
+.avatarAssistant {
+  border-color: #E8E3F8;
+  background: linear-gradient(145deg, #F5F2FF, #EDE9FB);
+  color: #6758D1;
+}
+
+.avatarUser {
+  border-color: #E7E8ED;
+  background: linear-gradient(145deg, #FFFFFF, #F0F1F5);
+  color: #6C6C7A;
 }

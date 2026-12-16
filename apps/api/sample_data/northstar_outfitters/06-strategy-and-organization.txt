@@ -1,0 +1,20 @@
+NORTHSTAR OUTFITTERS — STRATEGY AND ORGANIZATION
+Fictional training data. All company names, people, amounts, plans, and events in this sample pack are invented. Snapshot date: 2026-12-01. This is not a real company record.
+
+Company overview
+Northstar Outfitters is a fictional direct-to-consumer and wholesale outdoor-equipment company headquartered in Portland, Oregon. It sells practical camping, hiking, and travel products in the United States and Canada, with a small European wholesale channel. It has 165 fictional employees at the snapshot date. The company is privately held; no public-market filings exist for it.
+
+Purpose and 2026 priorities
+The company strategy is to make durable, repairable outdoor gear easier to buy and keep in use. The 2026 operating priorities, in order, are: (1) improve product reliability and repair turnaround, (2) grow profitable repeat purchases, (3) reduce stock-outs on the ten highest-volume SKUs, and (4) expand wholesale selectively while protecting direct-channel contribution margin. A growth target is not a reported result.
+
+Organization
+The executive group has five fictional roles: Chief Executive Officer; Chief Financial Officer; Chief Product and Supply Officer; Chief Commercial Officer; and Chief Technology and Operations Officer. Functional teams are Finance (12 employees), Product and Design (18), Supply Chain and Quality (24), Fulfillment and Customer Operations (42), Commercial and Marketing (31), Engineering and Data (25), and People and Administration (13). Counts sum to 165. These are sample organizational figures and do not identify real people.
+
+Decision rights
+The CFO owns financial reporting definitions, forecast versions, and budget approvals. The Product and Supply Officer owns product specifications, supplier quality, and inventory policy. The Commercial Officer owns channel pricing, campaigns, and wholesale terms. The Technology and Operations Officer owns business systems, data access, and incident coordination. Department owners may propose changes; budget or policy changes require approval by the accountable executive and must be recorded with an effective date.
+
+Operating definitions
+“Actual” means a closed accounting period in the synthetic ledger. “Budget” means the approved annual plan. “Forecast” means the latest estimate and is not actual revenue. “Gross margin” is net revenue less cost of goods sold, divided by net revenue. “Contribution margin” further deducts variable fulfillment, payment, and marketing costs. Currency is USD unless a table explicitly says otherwise. Quarterly values may not sum to audited annual values because these sample figures are rounded.
+
+Data use
+This pack is intended for local search, chatbot, and evaluation experiments. Do not treat any sample order, policy, control, financial result, forecast, vendor term, or competitor estimate as real-world advice or a real business commitment.

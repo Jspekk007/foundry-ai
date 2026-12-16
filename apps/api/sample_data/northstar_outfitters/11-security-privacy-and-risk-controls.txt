@@ -1,0 +1,25 @@
+NORTHSTAR OUTFITTERS — SECURITY, PRIVACY, AND RISK CONTROLS
+Fictional policy-training sample. Approved-for-scenario date: 2026-10-01. This is not a production security policy and contains no credentials or real personal data.
+
+Data classification
+- Public: approved product descriptions and public support articles.
+- Internal: operating procedures, supplier performance, and non-public planning summaries.
+- Restricted: employee records, customer contact details, authentication secrets, and payment data. Restricted information is not part of this sample corpus.
+
+Access and retention
+Access follows least privilege and must be reviewed quarterly by each system owner. Departing users lose access by the end of their last working day. Production data exports require the data owner and Security approval. Synthetic support records are retained for 12 months in the scenario. Authentication secrets must be stored in an approved secret manager and must never be pasted into a chat prompt or sample document.
+
+Incident handling
+Employees report suspected data exposure to the Security on-call channel immediately. The incident lead records discovery time, affected systems, containment steps, evidence locations, and notification decisions. Only Legal and the designated communications owner may approve external statements. Do not claim that a suspected incident is confirmed before investigation.
+
+AI and document handling
+Uploaded company documents may be sent to a configured external generation provider only after the user approves that model's request. The approval is a user decision, not a blanket authorization for every provider. Before upload, the document owner must confirm that the material is permitted for the chosen environment. Search similarity is not source credibility; answers must cite retrieved evidence and disclose missing or conflicting evidence.
+
+Scenario risk register
+- Supplier concentration: medium likelihood, high impact; action owner: Supply Chain; due 2027-03-31; status open.
+- Forecast demand error: medium likelihood, medium impact; action owner: Finance; due 2027-02-15; status open.
+- Product return spike: low likelihood, high impact; trigger is a monthly SKU return rate above 7%; action owner: Quality; due 2027-01-31; status monitoring.
+- Unauthorized document sharing: low likelihood, high impact; control is least-privilege access and quarterly review; action owner: Security; due 2027-01-15; status open.
+
+Escalation threshold
+Any actual or suspected loss of restricted data, payment data, or system credentials is escalated to Security and Legal immediately. This synthetic threshold is for training only and does not replace an organization's real incident-response procedures.

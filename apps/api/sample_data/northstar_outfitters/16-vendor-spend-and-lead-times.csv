@@ -1,0 +1,6 @@
+snapshot_date,vendor,category,annual_spend_usd_m,standard_lead_time_days,quoted_on_time_delivery_pct,dependency_note
+2026-11-18,Cascadia Stitchworks,soft goods and packs,2.8,55,94,synthetic sample
+2026-11-18,Blue Current Components,lantern electronics,3.4,78,91,single-source control board scenario
+2026-11-18,Granite Peak Polymers,molded hardware,1.7,42,96,synthetic sample
+2026-11-18,Pine Harbor Textiles,shell fabric,2.2,68,89,lead-time variability scenario
+2026-11-18,Emberline Metalworks,cookware and tent poles,2.6,50,93,synthetic sample

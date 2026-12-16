@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  type CSSProperties,
+} from "react";
 
 import {
   createConversation,
@@ -24,6 +30,7 @@ import {
 } from "../types/chat";
 
 import { ConfirmationDialog } from "@/app/shared/components/modal/Modal";
+import { Icon } from "@/app/shared/components/icon/Icon";
 import { ExternalApprovalDialog } from "./ExternalApprovalDialog";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
@@ -31,6 +38,27 @@ import { ChatSidebar } from "./ChatSidebar";
 import styles from "./Chat.module.scss";
 
 const EXTERNAL_APPROVAL_KEY_PREFIX = "foundry-ai:external-processing:";
+
+const promptStarters = [
+  {
+    icon: "content",
+    title: "Review financial performance",
+    description: "Compare annual results and the current forecast.",
+    prompt: "Compare Northstar's FY2025 revenue and gross margin with FY2024.",
+  },
+  {
+    icon: "search",
+    title: "Compare competitors",
+    description: "Find the latest benchmark and its assumptions.",
+    prompt: "Compare Northstar's three fictional competitors on price and positioning.",
+  },
+  {
+    icon: "research",
+    title: "Trace a policy to an order",
+    description: "Combine company policy with a sample transaction.",
+    prompt: "Does sample order NS-10428 qualify for free standard shipping? Explain why.",
+  },
+] as const;
 
 function externalApprovalKey(modelId: string): string {
   return `${EXTERNAL_APPROVAL_KEY_PREFIX}${modelId}`;
@@ -123,9 +151,15 @@ export function Chat() {
   );
   const loadedRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const approvalResolverRef = useRef<((approved: boolean) => void) | null>(
     null,
   );
+
+  const handlePromptStarter = (prompt: string) => {
+    setInput(prompt);
+    inputRef.current?.focus();
+  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
@@ -574,7 +608,10 @@ export function Chat() {
       />
       <div className={styles.chatContainer}>
         <header className={styles.header}>
-          <div>
+          <div className={styles.headerMark} aria-hidden="true">
+            <Icon icon="aiBot" />
+          </div>
+          <div className={styles.headerCopy}>
             <p className={styles.eyebrow}>FOUNDRY AI</p>
             <h1>Knowledge Assistant</h1>
             <p>Ask questions and explore your knowledge base.</p>
@@ -605,13 +642,49 @@ export function Chat() {
               </details>
             )}
           </div>
+          <div className={styles.sourceBadge}>
+            <span className={styles.sourceDot} />
+            Sources shown when available
+          </div>
         </header>
 
         <section className={styles.messages}>
           {messages.length === 0 && !loading && (
             <div className={styles.emptyState}>
+              <div className={styles.welcomeOrb} aria-hidden="true">
+                <span className={styles.orbHalo} />
+                <Icon icon="aiBot" />
+              </div>
+              <span className={styles.welcomeLabel}>YOUR COMPANY KNOWLEDGE</span>
               <h2>What would you like to know?</h2>
-              <p>Ask a question to start a conversation with Foundry AI.</p>
+              <p className={styles.welcomeDescription}>
+                Ask across finance, operations, products, policies, and more.
+              </p>
+              <div className={styles.promptGrid}>
+                {promptStarters.map((starter, index) => (
+                  <button
+                    className={styles.promptCard}
+                    key={starter.title}
+                    style={{ "--prompt-index": index } as CSSProperties}
+                    onClick={() => handlePromptStarter(starter.prompt)}
+                    type="button"
+                  >
+                    <span className={styles.promptIcon} aria-hidden="true">
+                      <Icon icon={starter.icon} />
+                    </span>
+                    <span className={styles.promptText}>
+                      <span className={styles.promptTitle}>{starter.title}</span>
+                      <span className={styles.promptDescription}>
+                        {starter.description}
+                      </span>
+                    </span>
+                    <Icon
+                      className={styles.promptArrow}
+                      icon="arrow-right"
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -656,6 +729,7 @@ export function Chat() {
             onModelChange={setSelectedModelId}
             onChange={setInput}
             onSubmit={handleSubmit}
+            inputRef={inputRef}
           />
         </div>
 

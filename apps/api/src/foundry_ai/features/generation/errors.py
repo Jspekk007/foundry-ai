@@ -18,6 +18,17 @@ class GenerationUnavailableError(GenerationError):
     detail = "The configured model provider could not be reached."
 
 
+class GenerationEndpointGoneError(GenerationUnavailableError):
+    """The provider reports that the configured inference endpoint is gone."""
+
+    problem_type = "generation-endpoint-gone"
+    title = "Generation endpoint unavailable"
+    detail = (
+        "The NVIDIA API returned 410 Gone for this request. Verify the configured "
+        "model ID and that the NVIDIA API key can access its inference endpoint."
+    )
+
+
 class GenerationRateLimitedError(GenerationError):
     status_code = 429
     problem_type = "generation-rate-limited"

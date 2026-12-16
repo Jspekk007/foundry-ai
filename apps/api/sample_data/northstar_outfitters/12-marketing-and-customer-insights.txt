@@ -1,0 +1,19 @@
+NORTHSTAR OUTFITTERS — MARKETING AND CUSTOMER INSIGHTS
+Fictional campaign analysis. Period: FY2026 Q1–Q3 actual-like scenario data, prepared 2026-11-10. Values are invented and rounded; attribution is not independently verified.
+
+Customer segments
+- Weekend Explorer: 46% of synthetic active customers; values convenient starter kits and clear setup instructions.
+- Trail Regular: 32%; values product reliability, replacement parts, and delivery predictability.
+- Guide and Group Buyer: 14%; values bulk availability, repair turnaround, and invoice terms.
+- Gift and Seasonal Buyer: 8%; values simple bundles and easy returns.
+
+FY2026 Q1–Q3 campaign summary
+- “Pack Light, Go Far” (Q1): spend $420,000; attributed net revenue $1.26 million; attributed ROAS 3.0x; new-customer share 61%.
+- “Repair, Don't Replace” (Q2): spend $310,000; attributed net revenue $1.085 million; attributed ROAS 3.5x; new-customer share 38%.
+- “First Night Outside” (Q3): spend $510,000; attributed net revenue $1.428 million; attributed ROAS 2.8x; new-customer share 67%.
+
+Interpretation
+ROAS equals attributed revenue divided by campaign spend. “Repair, Don't Replace” had the highest listed ROAS at 3.5x and the lowest new-customer share at 38%; its sample objective was repeat purchase and repair awareness. Attribution windows differ by channel, so campaign ROAS should not be added to financial net revenue. No campaign establishes causal lift without a controlled experiment.
+
+Customer feedback themes
+The synthetic Q3 coded sample had 1,200 responses: delivery clarity (31%), setup instructions (24%), product durability (22%), repair access (13%), and price (10%). These are response-theme shares, not shares of all customers. The largest coded theme was delivery clarity. Product teams proposed clearer delivery-date messages and a single repair-parts lookup page; both are proposals awaiting prioritization.

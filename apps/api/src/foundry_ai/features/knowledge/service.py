@@ -26,6 +26,12 @@ MAX_SEARCH_RESULTS = 5
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 SUPPORTED_EXTENSIONS = frozenset(ingestion.PARSERS)
 FILENAME_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
+EXACT_IDENTIFIER_PATTERN = re.compile(
+    r"\b[A-Z][A-Z0-9]{0,9}-[A-Z0-9]{2,16}\b",
+    re.IGNORECASE,
+)
+EXACT_NUMERIC_IDENTIFIER_PATTERN = re.compile(r"(?<!\d)\d{5,10}(?!\d)")
+MAX_EXACT_IDENTIFIER_QUERIES = 5
 
 
 class KnowledgeError(Exception):
@@ -89,6 +95,40 @@ def chunk_text(text: str) -> list[str]:
         if end == len(normalized):
             break
         start = max(start + 1, end - CHUNK_OVERLAP)
+    return chunks
+
+
+def chunk_csv_text(text: str) -> list[str]:
+    """Pack complete CSV records into passages without splitting row values."""
+    records = [
+        re.sub(r"\s+", " ", record).strip()
+        for record in text.splitlines()
+        if record.strip()
+    ]
+    chunks: list[str] = []
+    current_records: list[str] = []
+    current_length = 0
+
+    for record in records:
+        if len(record) > CHUNK_SIZE:
+            if current_records:
+                chunks.append(" ".join(current_records))
+                current_records = []
+                current_length = 0
+            chunks.extend(chunk_text(record))
+            continue
+
+        added_length = len(record) + (1 if current_records else 0)
+        if current_records and current_length + added_length > CHUNK_SIZE:
+            chunks.append(" ".join(current_records))
+            current_records = []
+            current_length = 0
+
+        current_records.append(record)
+        current_length += len(record) + (1 if len(current_records) > 1 else 0)
+
+    if current_records:
+        chunks.append(" ".join(current_records))
     return chunks
 
 
@@ -229,7 +269,12 @@ class KnowledgeService:
                     "The uploaded file could not be read as a supported document."
                 )
 
-            chunks = chunk_text(ingestion.redact_pii(extracted_text))
+            searchable_text = ingestion.redact_pii(extracted_text)
+            chunks = (
+                chunk_csv_text(searchable_text)
+                if extension == ".csv"
+                else chunk_text(searchable_text)
+            )
             if not chunks:
                 raise InvalidDocumentError(
                     "The uploaded file contains no searchable text."
@@ -301,34 +346,92 @@ class KnowledgeService:
 
         model = _embedding_model()
         query_embedding = model.encode([query], convert_to_tensor=False)[0].tolist()
+        passages: list[RetrievedPassage] = []
+        seen_chunk_ids: set[str] = set()
+
+        def append_matches(
+            chunk_ids: list[str],
+            documents: list[str | None],
+            metadatas: list[dict[str, Any] | None],
+            embeddings: list[list[float] | None],
+            exact_identifier: str | None = None,
+        ) -> None:
+            for chunk_id, text, metadata, embedding in zip(
+                chunk_ids, documents, metadatas, embeddings, strict=True
+            ):
+                if chunk_id in seen_chunk_ids or text is None or metadata is None:
+                    continue
+                if exact_identifier is not None and re.search(
+                    rf"(?<![A-Z0-9]){re.escape(exact_identifier)}(?![A-Z0-9])",
+                    text,
+                    re.IGNORECASE,
+                ) is None:
+                    continue
+                document_id = uuid.UUID(metadata["document_id"])
+                filename = document_names.get(document_id)
+                if filename is None or embedding is None:
+                    continue
+                seen_chunk_ids.add(chunk_id)
+                passages.append(
+                    RetrievedPassage(
+                        document_id=document_id,
+                        document=filename,
+                        content=text,
+                        similarity=(
+                            1.0
+                            if exact_identifier is not None
+                            else _cosine_similarity(
+                                query_embedding, [float(value) for value in embedding]
+                            )
+                        ),
+                    )
+                )
+                if len(passages) == MAX_SEARCH_RESULTS:
+                    return
+
+        structured_identifiers = [
+            identifier.upper()
+            for identifier in EXACT_IDENTIFIER_PATTERN.findall(query)
+            if any(character.isdigit() for character in identifier)
+        ]
+        structured_numbers = {
+            number
+            for identifier in structured_identifiers
+            for number in EXACT_NUMERIC_IDENTIFIER_PATTERN.findall(identifier)
+        }
+        numeric_identifiers = [
+            number
+            for number in EXACT_NUMERIC_IDENTIFIER_PATTERN.findall(query)
+            if number not in structured_numbers
+        ]
+        identifiers = list(
+            dict.fromkeys([*structured_identifiers, *numeric_identifiers])
+        )[:MAX_EXACT_IDENTIFIER_QUERIES]
+        for identifier in identifiers:
+            exact_results = collection.get(
+                where_document={"$contains": identifier},
+                include=["documents", "metadatas", "embeddings"],
+            )
+            append_matches(
+                exact_results["ids"],
+                exact_results["documents"],
+                exact_results["metadatas"],
+                exact_results["embeddings"],
+                exact_identifier=identifier,
+            )
+            if len(passages) == MAX_SEARCH_RESULTS:
+                return passages
+
         results = collection.query(
             query_embeddings=[query_embedding],
             n_results=min(count, MAX_SEARCH_RESULTS * 2),
             include=["documents", "metadatas", "embeddings"],
         )
-
-        passages: list[RetrievedPassage] = []
-        documents = results["documents"][0]
-        metadatas = results["metadatas"][0]
-        embeddings = results["embeddings"][0]
-        for text, metadata, embedding in zip(
-            documents, metadatas, embeddings, strict=True
-        ):
-            document_id = uuid.UUID(metadata["document_id"])
-            filename = document_names.get(document_id)
-            if filename is None or text is None:
-                continue
-            passages.append(
-                RetrievedPassage(
-                    document_id=document_id,
-                    document=filename,
-                    content=text,
-                    similarity=_cosine_similarity(
-                        query_embedding, [float(value) for value in embedding]
-                    ),
-                )
-            )
-            if len(passages) == MAX_SEARCH_RESULTS:
-                break
+        append_matches(
+            results["ids"][0],
+            results["documents"][0],
+            results["metadatas"][0],
+            results["embeddings"][0],
+        )
 
         return passages

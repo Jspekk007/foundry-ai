@@ -1,0 +1,9 @@
+period,region,channel,net_revenue_usd_m,gross_margin_pct,contribution_margin_pct,status
+FY2025,North America,Direct web,41.0,52.0,18.6,actual
+FY2025,North America,Wholesale,11.0,45.0,12.7,actual
+FY2025,Europe,Wholesale,3.0,44.0,12.0,actual
+FY2025,APAC,Wholesale,1.0,44.0,12.0,actual
+FY2026-Q1-Q3,North America,Direct web,34.0,53.3,19.5,actual
+FY2026-Q1-Q3,North America,Wholesale,12.0,46.7,13.1,actual
+FY2026-Q1-Q3,Europe,Wholesale,3.5,45.7,11.2,actual
+FY2026-Q1-Q3,APAC,Wholesale,2.0,43.6,11.0,actual
