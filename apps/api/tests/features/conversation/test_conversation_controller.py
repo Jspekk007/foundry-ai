@@ -7,10 +7,10 @@ from uuid import UUID, uuid4
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from foundry_ai.features.conversation.controllers.conversation_controller import (
+from foundry_ai.features.conversation import conversation_router as router
+from foundry_ai.features.conversation.dependencies import (
     get_conversation_service,
     get_generation_service,
-    router,
 )
 from foundry_ai.features.conversation.models.message_role import MessageRole
 from foundry_ai.features.conversation.models.message_status import MessageStatus
@@ -266,7 +266,7 @@ def test_stream_message_bounds_prompt_context() -> None:
                 content=f"Passage {index}",
                 similarity=1.0 - index / 10,
             )
-            for index in range(4)
+            for index in range(6)
         ]
     )
 
@@ -281,10 +281,10 @@ def test_stream_message_bounds_prompt_context() -> None:
     messages = generation_service.last_command.messages
     history = [message for message in messages if message.role != "system"]
     assert len(history) == 8
-    assert "Passage 2" in messages[0].content
-    assert "Passage 3" not in messages[0].content
+    assert "Passage 4" in messages[0].content
+    assert "Passage 5" not in messages[0].content
     events = [json.loads(line) for line in response.text.splitlines()]
-    assert len(events[-1]["response"]["assistant_message"]["sources"]) == 3
+    assert len(events[-1]["response"]["assistant_message"]["sources"]) == 5
 
 
 def test_remote_knowledge_context_requires_explicit_approval() -> None:

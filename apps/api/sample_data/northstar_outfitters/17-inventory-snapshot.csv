@@ -1,0 +1,6 @@
+snapshot_date,sku,product,available_units,in_transit_units,average_daily_demand_units,lead_time_days,safety_stock_units,days_of_cover,status
+2026-10-31,NFO-DP24,Mesa 24L Daypack,920,480,14,55,260,65.7,healthy
+2026-10-31,NFO-MUG16,Cinder 16 oz Camp Mug,710,350,12,55,220,59.2,healthy
+2026-10-31,NFO-LANT300,Summit 300 Lantern,430,900,18,78,420,23.9,reorder review
+2026-10-31,NFO-POLE2,Switchback Trekking Poles,380,520,11,68,250,34.5,watch
+2026-10-31,NFO-RS01,Cairn Packable Rain Shell,640,240,9,50,180,71.1,healthy

@@ -46,6 +46,23 @@ class ConversationService:
             limit=limit,
         )
 
+    async def delete_conversation(self, conversation_id: UUID) -> None:
+        deleted = await self.conversation_repository.delete(conversation_id)
+        if not deleted:
+            raise ConversationNotFoundError(conversation_id)
+
+        await self.session.commit()
+
+    async def update_conversation_title(
+        self,
+        conversation_id: UUID,
+        title: str,
+    ) -> Conversation:
+        conversation = await self.conversation_repository.get_by_id(conversation_id)
+        if conversation is None:
+            raise ConversationNotFoundError(conversation_id)
+        return await self.conversation_repository.update_title(conversation, title)
+
     async def add_message_to_conversation(
         self,
         conversation_id: UUID,

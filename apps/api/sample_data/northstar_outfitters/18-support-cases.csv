@@ -1,0 +1,11 @@
+case_id,opened_date,product,topic,priority,resolution_days,resolution,synthetic_record
+CASE-26001,2026-09-04,Mesa 24L Daypack,torn strap stitching,normal,3,repair kit shipped,yes
+CASE-26002,2026-09-07,Switchback Trekking Poles,missing rubber tip cover,normal,2,replacement tip covers shipped,yes
+CASE-26003,2026-09-12,Summit 300 Lantern,battery compatibility question,normal,1,three AA batteries are required and are not included,yes
+CASE-26004,2026-09-15,Cairn Packable Rain Shell,seam leak,high,8,warranty inspection approved,yes
+CASE-26005,2026-09-19,Cinder 16 oz Camp Mug,missing lid,normal,2,replacement lid shipped,yes
+CASE-26006,2026-09-22,Mesa 24L Daypack,return window question,low,1,unused return policy explained,yes
+CASE-26007,2026-09-26,Switchback Trekking Poles,locking mechanism slips,normal,4,care instructions and repair review offered,yes
+CASE-26008,2026-09-29,Summit 300 Lantern,battery replacement request,normal,1,three AA batteries are user replaceable but are not included,yes
+CASE-26009,2026-10-02,Cairn Packable Rain Shell,size exchange,normal,3,exchange started within return window,yes
+CASE-26010,2026-10-06,Cinder 16 oz Camp Mug,leakproof lid question,normal,1,lid is splash-resistant but not leakproof,yes

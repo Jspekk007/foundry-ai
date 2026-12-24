@@ -1,0 +1,5 @@
+snapshot_date,company,product_category,comparable_item,estimated_list_price_low_usd,estimated_list_price_high_usd,warranty_years,confidence,positioning
+2026-10-31,Northstar Outfitters,daypacks,Mesa 24L Daypack,84,84,1,medium,functional mid-market value
+2026-10-31,TrailForge Co.,daypacks,comparable 24-liter daypack,70,105,2,medium,broad assortment mid-market
+2026-10-31,Summit & Shore,daypacks,comparable 24-liter daypack,130,170,,low,premium materials repair-first
+2026-10-31,CampKind Supply,daypacks,comparable 24-liter daypack,45,65,1,medium,entry-level promotional value

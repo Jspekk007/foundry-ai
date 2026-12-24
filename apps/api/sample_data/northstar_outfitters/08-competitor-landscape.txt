@@ -1,0 +1,29 @@
+NORTHSTAR OUTFITTERS — FICTIONAL COMPETITOR LANDSCAPE
+Invented market-simulation data; no real competitor research is represented. Snapshot: 2026-10-31. Prepared by the fictional Strategy team for chatbot evaluation. Price ranges are estimated list prices in USD, not verified live prices. The named competitors are fictional.
+
+Summary
+Northstar competes in the sample market with TrailForge Co., Summit & Shore, and CampKind Supply. TrailForge is positioned around broad assortment and mid-market value; Summit & Shore around premium materials and repair support; CampKind around entry-level prices and frequent promotions. The comparison is directional. It is not a market-share study, a verified product teardown, or a recommendation to copy a competitor.
+
+TrailForge Co.
+- Fictional positioning: broad camping assortment, mid-market price, strong marketplace distribution.
+- Comparable 24-liter daypack list-price estimate: $70–$105; assumed warranty: 2 years; confidence: medium.
+- Perceived strength in this synthetic dataset: assortment breadth and promotional reach.
+- Perceived weakness: repair-service visibility and limited published replacement-parts detail.
+
+Summit & Shore
+- Fictional positioning: premium backcountry products, higher-spec materials, repair-first brand story.
+- Comparable 24-liter daypack list-price estimate: $130–$170; assumed warranty: lifetime on selected workmanship defects, exclusions apply; confidence: low.
+- Perceived strength: premium construction and repair narrative.
+- Perceived weakness: high entry price and narrower availability.
+
+CampKind Supply
+- Fictional positioning: beginner-friendly basics, value pricing, seasonal discounts.
+- Comparable 24-liter daypack list-price estimate: $45–$65; assumed warranty: 1 year; confidence: medium.
+- Perceived strength: low initial price and easy starter bundles.
+- Perceived weakness: less documented repair support and a narrower technical range.
+
+Northstar reference point
+Northstar's fictional Mesa 24L Daypack has an $84 list price and a 1-year limited warranty. In this scenario it sits in the middle of the three estimated price ranges. Its differentiators are a padded laptop sleeve and a clear 30-day unused return policy; the sample catalog does not claim a lifetime repair program. Do not describe the competitor ranges as verified current prices.
+
+Recommended use in analysis
+Compare all listed prices as estimates from the same 2026-10-31 scenario snapshot. State uncertainty and cite this file or `15-competitor-benchmarks.csv`. Do not infer competitor revenue, market share, customer satisfaction, or current availability because the sample pack contains no verified evidence for those claims.

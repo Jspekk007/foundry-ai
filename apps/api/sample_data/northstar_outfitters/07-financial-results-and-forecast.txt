@@ -1,0 +1,30 @@
+NORTHSTAR OUTFITTERS — FINANCIAL RESULTS AND FY2026 OUTLOOK
+Fictional, unaudited sample figures. Prepared 2026-11-15. All amounts are USD. FY2024 and FY2025 are synthetic closed-year actuals; Q1–Q3 FY2026 are synthetic closed-quarter actuals; FY2026 budget and forecast are plans, not actual results.
+
+Annual comparison
+- FY2024 actual net revenue: $42.0 million; gross margin: 48.0%; gross profit: $20.16 million; operating expenses: $19.16 million; EBITDA: $1.00 million.
+- FY2025 actual net revenue: $56.0 million; gross margin: 50.0%; gross profit: $28.00 million; operating expenses: $25.60 million; EBITDA: $2.40 million.
+- FY2025 revenue grew $14.0 million, or 33.3%, over FY2024. Gross margin increased by 2.0 percentage points. EBITDA increased by $1.40 million. These figures do not represent audited statements.
+
+FY2026 approved budget and latest forecast
+- Approved budget: net revenue $74.0 million, gross margin 51.0%, EBITDA $3.2 million.
+- 2026-11-15 forecast: net revenue $76.0 million, gross margin 51.5%, EBITDA $4.1 million.
+- Forecast variance to budget: revenue +$2.0 million (+2.7%); gross margin +0.5 percentage points; EBITDA +$0.9 million (+28.1%). Variance is forecast versus budget, not actual versus budget.
+- Closed Q1–Q3 actual revenue is $51.5 million. Q4 forecast revenue is $24.5 million. The Q4 amount is required to reach the $76.0 million full-year forecast; it is not a booked result.
+
+FY2026 closed-quarter actuals
+- Q1: revenue $14.8 million; gross margin 50.4%; EBITDA $0.45 million.
+- Q2: revenue $17.1 million; gross margin 50.8%; EBITDA $0.88 million.
+- Q3: revenue $19.6 million; gross margin 51.2%; EBITDA $1.12 million.
+- Q1–Q3 total revenue: $51.5 million. Weighted gross margin is approximately 50.85%. Q1–Q3 EBITDA totals $2.45 million. Q4 has not closed in this snapshot.
+
+FY2025 channel mix
+- Direct web: $41.0 million net revenue, 73.2% of total.
+- Wholesale: $15.0 million net revenue, 26.8% of total.
+- Direct web contribution margin was 18.6%; wholesale contribution margin was 12.5%. Direct web sales in this sample are limited to North America, matching the original U.S.-only storefront policy; Europe and APAC revenue is wholesale. Gross margin and contribution margin are different measures. Channel figures are rounded and synthetic.
+
+Key synthetic drivers
+The FY2025 gross-margin improvement was attributed in the sample management narrative to lower expedited freight, fewer first-year product defects, and a higher share of direct web sales. The FY2026 forecast assumes no material port closure, a 4% average unit-cost reduction on the top five SKUs, and continued growth in repeat-purchase revenue. These are management assumptions, not guaranteed outcomes.
+
+Interpretation cautions
+Use closed actuals for historical performance. Label FY2026 annual values as forecast unless specifically discussing the approved budget. The fictional figures have not been reconciled to a real ledger, may be rounded, and must not be used for external reporting or investment decisions. The companion CSV `18-quarterly-finance.csv` contains the quarterly series and status labels.

@@ -24,12 +24,13 @@ apps/api/
 │   ├── http/                      # shared errors, middleware, health/operations routes
 │   ├── features/
 │   │   ├── conversation/
-│   │   │   ├── controllers/       # HTTP request/response adapters
+│   │   │   ├── controllers/       # chat streaming and conversation HTTP adapters
+│   │   │   ├── dependencies.py    # feature dependency composition
 │   │   │   ├── exceptions/
 │   │   │   ├── models/            # SQLAlchemy entities
 │   │   │   ├── repositories/      # database queries
 │   │   │   ├── schemas/           # API and feature DTOs
-│   │   │   └── services/          # conversation use cases
+│   │   │   └── services/          # chat and conversation use cases, prompt builder
 │   │   ├── auth/                  # structural scaffold only; no auth behavior yet
 │   │   │   ├── controllers/
 │   │   │   ├── models/
@@ -56,16 +57,17 @@ apps/api/
 - `features/auth/` is a requested scaffold only. It is not imported by the
   application and provides no login, token validation, or authorization.
 - Controllers validate HTTP input, invoke a use case, and map results/errors to
-  HTTP responses. The conversation controller currently coordinates part of
-  the chat workflow; extract that orchestration behind a conversation service
-  before adding more workflow branches.
+  HTTP responses. Chat retrieval, prompt preparation, generation, and message
+  persistence live in `conversation/services/chat_service.py`; prompt text and
+  context limits live in `conversation/services/chat_prompt.py`. Keep transport
+  details in the chat controller and feature dependency wiring in
+  `conversation/dependencies.py`.
 - A feature must not import another feature's controller/router. Cross-feature
   calls should use a service or an explicit dependency provider, with the
   dependency direction kept visible.
-- Repositories own queries and persistence mapping. The intended boundary is
-  for one service/use case to own each transaction; commits are currently
-  spread across conversation controllers, services, and repositories and
-  should be consolidated before adding multi-step operations.
+- Repositories own queries and persistence mapping; conversation and chat
+  services own commits. Keep multi-step persistence in those services rather
+  than committing from controllers or repositories.
 - `main.py` is the composition root. Keep provider construction, settings,
   database lifecycle, routers, and middleware wiring here rather than in
   feature modules.

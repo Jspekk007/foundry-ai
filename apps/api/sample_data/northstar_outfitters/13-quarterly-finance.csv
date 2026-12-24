@@ -1,0 +1,10 @@
+period,status,net_revenue_usd_m,gross_margin_pct,ebitda_usd_m,source_note
+FY2024,actual,42.0,48.0,1.00,closed synthetic year
+FY2025,actual,56.0,50.0,2.40,closed synthetic year
+FY2026-Q1,actual,14.8,50.4,0.45,closed synthetic quarter
+FY2026-Q2,actual,17.1,50.8,0.88,closed synthetic quarter
+FY2026-Q3,actual,19.6,51.2,1.12,closed synthetic quarter
+FY2026-Q4,budget,22.5,51.4,0.75,approved synthetic quarterly budget
+FY2026-Q4,forecast,24.5,52.9,1.65,2026-11-15 synthetic forecast
+FY2026-FY,budget,74.0,51.0,3.20,approved synthetic annual plan
+FY2026-FY,forecast,76.0,51.5,4.10,2026-11-15 synthetic forecast

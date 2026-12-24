@@ -56,7 +56,7 @@ export const ChatSidebar = ({
   };
 
   const filteredConversations = conversations.filter((conversation) =>
-    (conversation.title ?? "Untitled conversation")
+    (conversation.title ?? "New conversation")
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
   );
@@ -156,25 +156,29 @@ export const ChatSidebar = ({
                     {group.items.map((conversation) => (
                       <li
                         key={conversation.id}
-                        className={`${styles.conversationItem} ${
-                          activeConversationId === conversation.id ? styles.active : ""
-                        }`}
+                        className={styles.conversationItem}
                         onMouseEnter={() => setHoveredConversationId(conversation.id)}
                         onMouseLeave={() => setHoveredConversationId(null)}
-                        onClick={() => onSelectConversation(conversation.id)}
                       >
-                        <span className={styles.activityDot} />
-                        <div className={styles.conversationContent}>
-                          <span className={styles.conversationTitle}>
-                            {conversation.title || "Untitled conversation"}
+                        <button
+                          type="button"
+                          className={styles.conversationSelect}
+                          aria-pressed={activeConversationId === conversation.id}
+                          onClick={() => onSelectConversation(conversation.id)}
+                        >
+                          <span className={styles.activityDot} aria-hidden="true" />
+                          <span className={styles.conversationContent}>
+                            <span className={styles.conversationTitle}>
+                              {conversation.title || "New conversation"}
+                            </span>
+                            <time
+                              className={styles.conversationTime}
+                              dateTime={conversation.updated_at}
+                            >
+                              {formatDate(conversation.updated_at)}
+                            </time>
                           </span>
-                          <time
-                            className={styles.conversationTime}
-                            dateTime={conversation.updated_at}
-                          >
-                            {formatDate(conversation.updated_at)}
-                          </time>
-                        </div>
+                        </button>
                         {hoveredConversationId === conversation.id && (
                           <Button
                             icon="delete"

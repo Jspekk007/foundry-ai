@@ -1,0 +1,23 @@
+NORTHSTAR OUTFITTERS — SUPPLY CHAIN AND PROCUREMENT
+Fictional operating reference. Snapshot: 2026-11-18. Vendor names and commercial terms are invented. No bank, tax, or personal contact data is included.
+
+Supplier model
+Northstar's scenario supply base has 14 active manufacturers and component suppliers. The top five represent 62% of annual goods-purchase spend. All new suppliers require quality, sanctions-screening, information-security (when systems access is requested), and Finance onboarding review. A purchase order does not amend a signed master agreement.
+
+Named fictional suppliers
+- Cascadia Stitchworks: soft goods and pack assembly; standard lead time 55 days; quoted on-time delivery 94%; primary region: United States.
+- Blue Current Components: lantern electronics and charging assemblies; standard lead time 78 days; quoted on-time delivery 91%; primary region: Taiwan.
+- Granite Peak Polymers: molded buckles and hardware; standard lead time 42 days; quoted on-time delivery 96%; primary region: Canada.
+- Pine Harbor Textiles: shell fabrics and seam tape; standard lead time 68 days; quoted on-time delivery 89%; primary region: South Korea.
+- Emberline Metalworks: metal hardware and trekking-pole tubes; standard lead time 50 days; quoted on-time delivery 93%; primary region: United States.
+
+Procurement controls
+Purchase orders up to $25,000 require the department budget owner. Orders from $25,001 to $100,000 also require Finance approval. Orders above $100,000 require the CFO and Procurement Director. Splitting orders to avoid an approval threshold is prohibited. Emergency buys must be documented within two business days.
+
+Inventory policy
+For A-class items, reorder point equals forecast average daily demand multiplied by replenishment lead time, plus safety stock. The planner reviews A-class cover weekly. In-transit units are excluded from available-to-promise stock until a confirmed shipment milestone. Inventory aging over 180 days requires a disposition recommendation. For the fictional 2026 Q3 review, Blue Current Components had the longest listed standard lead time among the five named suppliers at 78 days; Pine Harbor Textiles had the lowest quoted on-time rate at 89%.
+
+Supplier-risk notes
+The scenario risk register flags Blue Current as a single-source dependency for the Summit 300 control board and Pine Harbor as a lead-time variability concern. Neither note establishes a current real-world risk. The corrective actions are dual-source feasibility review for the control board by 2027 Q2 and a 10-day buffer experiment for shell fabric through 2027 Q1. These are open actions, not completed mitigations.
+
+See `16-vendor-spend-and-lead-times.csv` for illustrative spend and lead-time values. Values are synthetic and are not contractual commitments.

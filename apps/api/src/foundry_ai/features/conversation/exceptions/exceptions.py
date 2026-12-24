@@ -13,3 +13,13 @@ class MessageNotFoundError(Exception):
         self.message_id = message_id
 
         super().__init__(f"Message with ID '{message_id}' was not found.")
+
+
+class ExternalProcessingApprovalRequiredError(Exception):
+    """Raised when remote generation needs approval to receive document excerpts."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Retrieved company document excerpts will be sent to the configured "
+            "remote model. Approve this to continue."
+        )

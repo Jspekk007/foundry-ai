@@ -91,7 +91,11 @@ async def test_nvidia_adapter_uses_openai_compatible_chat_api(
         "api_key": SecretStr("test-key"),
         "timeout": 30,
     }
-    assert chat_model.bound_options == {"temperature": 0.2, "max_tokens": 64}
+    assert chat_model.bound_options == {
+        "temperature": 0.2,
+        "max_tokens": 64,
+        "extra_body": {"reasoning_budget": 8},
+    }
     assert chat_model.messages[0].content == "Hello"
     assert result.usage is not None
     assert result.usage.total_tokens == 7

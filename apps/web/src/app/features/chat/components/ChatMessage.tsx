@@ -58,9 +58,9 @@ export function ChatMessage({
                     <span className={styles.sourceName}>{source.document}</span>
                     <span
                       className={styles.similarity}
-                      title="Semantic relevance to the question; not a measure of source credibility."
+                      title="Keyword and semantic match to the question; not a measure of source credibility."
                     >
-                      Relevance {Math.round(source.similarity * 100)}%
+                      Match {Math.round(source.similarity * 100)}%
                     </span>
                   </summary>
                   {source.excerpt && (
@@ -73,8 +73,8 @@ export function ChatMessage({
             ))}
           </ul>
           <p className={styles.sourceNote}>
-            Relevance shows how closely a passage matches your question; it is
-            not a credibility score.
+            Match combines keyword and semantic overlap; it is not a credibility
+            score.
           </p>
         </>
       )}

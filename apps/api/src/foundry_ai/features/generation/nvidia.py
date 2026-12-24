@@ -15,6 +15,7 @@ from foundry_ai.features.generation.contracts import (
     TokenUsage,
 )
 from foundry_ai.features.generation.errors import (
+    GenerationEndpointGoneError,
     GenerationError,
     GenerationRateLimitedError,
     GenerationUnavailableError,
@@ -22,6 +23,7 @@ from foundry_ai.features.generation.errors import (
 )
 
 logger = logging.getLogger("foundry.generation")
+MAX_NVIDIA_REASONING_BUDGET = 256
 
 
 class NvidiaLanguageModel:
@@ -96,7 +98,14 @@ class NvidiaLanguageModel:
         if command.options.temperature is not None:
             options["temperature"] = command.options.temperature
         if command.options.max_output_tokens is not None:
-            options["max_tokens"] = command.options.max_output_tokens
+            max_output_tokens = command.options.max_output_tokens
+            options["max_tokens"] = max_output_tokens
+            options["extra_body"] = {
+                "reasoning_budget": min(
+                    MAX_NVIDIA_REASONING_BUDGET,
+                    max(1, max_output_tokens // 8),
+                )
+            }
         return options
 
     def _provider_model_id(self, metadata: dict[str, Any] | None) -> str:
@@ -123,6 +132,8 @@ class NvidiaLanguageModel:
         )
         if status_code == 429:
             raise GenerationRateLimitedError from error
+        if status_code == 410:
+            raise GenerationEndpointGoneError from error
         if isinstance(status_code, int) and 400 <= status_code < 500:
             raise InvalidGenerationRequestError from error
         if isinstance(status_code, int) and status_code >= 500:

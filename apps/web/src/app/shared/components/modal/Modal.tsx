@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 
+import { Icon } from "../icon/Icon";
+import type { IconName } from "../icon/Icon.types";
 import { Button } from "../button/Button";
 import styles from "./Modal.module.scss";
 
@@ -12,6 +15,9 @@ interface ModalProps {
   eyebrow?: string;
   children?: ReactNode;
   footer?: ReactNode;
+  compact?: boolean;
+  leadingIcon?: IconName;
+  iconTone?: "danger" | "primary";
   onClose: () => void;
   closeOnBackdrop?: boolean;
   closeOnEscape?: boolean;
@@ -33,12 +39,27 @@ interface ConfirmationDialogProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+function subscribeToDocumentBody(): () => void {
+  return () => {};
+}
+
+function getDocumentBody(): HTMLElement {
+  return document.body;
+}
+
+function getServerDocumentBody(): null {
+  return null;
+}
+
 export function Modal({
   title,
   description,
   eyebrow,
   children,
   footer,
+  compact = false,
+  leadingIcon,
+  iconTone = "primary",
   onClose,
   closeOnBackdrop = true,
   closeOnEscape = true,
@@ -48,6 +69,11 @@ export function Modal({
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   const closeOnEscapeRef = useRef(closeOnEscape);
+  const portalTarget = useSyncExternalStore(
+    subscribeToDocumentBody,
+    getDocumentBody,
+    getServerDocumentBody,
+  );
 
   useEffect(() => {
     closeRef.current = onClose;
@@ -103,9 +129,11 @@ export function Modal({
       document.removeEventListener("keydown", handleKeyDown);
       if (previousFocus?.isConnected) previousFocus.focus();
     };
-  }, []);
+  }, [portalTarget]);
 
-  return (
+  if (!portalTarget) return null;
+
+  return createPortal(
     <div
       className={styles.backdrop}
       onMouseDown={(event) => {
@@ -116,14 +144,24 @@ export function Modal({
     >
       <section
         ref={panelRef}
-        className={styles.panel}
+        className={`${styles.panel} ${compact ? styles.compactPanel : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
       >
-        <header className={styles.header}>
+        <header className={`${styles.header} ${leadingIcon ? styles.headerWithIcon : ""}`}>
+          {leadingIcon && (
+            <span
+              className={`${styles.leadingIcon} ${
+                iconTone === "danger" ? styles.dangerIcon : styles.primaryIcon
+              }`}
+              aria-hidden="true"
+            >
+              <Icon icon={leadingIcon} variant={iconTone} />
+            </span>
+          )}
           <div className={styles.heading}>
             {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
             <h2 id={titleId}>{title}</h2>
@@ -137,9 +175,14 @@ export function Modal({
         )}
 
         {children && <div className={styles.body}>{children}</div>}
-        {footer && <div className={styles.footer}>{footer}</div>}
+        {footer && (
+          <div className={`${styles.footer} ${compact ? styles.compactFooter : ""}`}>
+            {footer}
+          </div>
+        )}
       </section>
-    </div>
+    </div>,
+    portalTarget,
   );
 }
 
@@ -159,6 +202,9 @@ export function ConfirmationDialog({
     <Modal
       title={title}
       description={description}
+      compact
+      leadingIcon={tone === "danger" ? "delete" : undefined}
+      iconTone={tone}
       onClose={onCancel}
       closeOnBackdrop={!pending}
       closeOnEscape={!pending}
