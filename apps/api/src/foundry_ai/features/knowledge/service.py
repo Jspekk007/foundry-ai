@@ -23,15 +23,113 @@ MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200
 MAX_SEARCH_RESULTS = 5
+MAX_SEMANTIC_CANDIDATES = 20
+MAX_LEXICAL_CANDIDATES = 20
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 SUPPORTED_EXTENSIONS = frozenset(ingestion.PARSERS)
 FILENAME_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
+SEARCH_TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
+SEARCH_STOPWORDS = frozenset(
+    {
+        "a",
+        "about",
+        "after",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "before",
+        "but",
+        "by",
+        "can",
+        "could",
+        "did",
+        "do",
+        "does",
+        "for",
+        "from",
+        "give",
+        "has",
+        "have",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "its",
+        "me",
+        "my",
+        "of",
+        "on",
+        "or",
+        "our",
+        "please",
+        "should",
+        "tell",
+        "that",
+        "the",
+        "their",
+        "this",
+        "to",
+        "was",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "with",
+        "would",
+        "you",
+        "your",
+    }
+)
 EXACT_IDENTIFIER_PATTERN = re.compile(
     r"\b[A-Z][A-Z0-9]{0,9}-[A-Z0-9]{2,16}\b",
     re.IGNORECASE,
 )
 EXACT_NUMERIC_IDENTIFIER_PATTERN = re.compile(r"(?<!\d)\d{5,10}(?!\d)")
 MAX_EXACT_IDENTIFIER_QUERIES = 5
+
+
+def _search_terms(text: str) -> list[str]:
+    """Normalize query and passage words for lightweight lexical matching."""
+    terms: list[str] = []
+    for token in SEARCH_TOKEN_PATTERN.findall(text.lower()):
+        if token in SEARCH_STOPWORDS or len(token) < 3:
+            continue
+        if len(token) > 5 and token.endswith("ies"):
+            token = f"{token[:-3]}y"
+        elif len(token) > 6 and token.endswith("ing"):
+            token = token[:-3]
+            if len(token) > 2 and token[-1] == token[-2]:
+                token = token[:-1]
+        elif len(token) > 5 and token.endswith("ed"):
+            token = token[:-2]
+            if len(token) > 2 and token[-1] == token[-2]:
+                token = token[:-1]
+        elif len(token) > 4 and token.endswith("s") and not token.endswith("ss"):
+            token = token[:-1]
+        terms.append(token)
+    return terms
+
+
+def _lexical_relevance(query_terms: list[str], text: str, filename: str) -> float:
+    if not query_terms:
+        return 0.0
+
+    passage_terms = _search_terms(text)
+    filename_terms = _search_terms(filename)
+    frequencies = [
+        min(3, passage_terms.count(term) + 2 * filename_terms.count(term))
+        for term in query_terms
+    ]
+    coverage = sum(frequency > 0 for frequency in frequencies) / len(query_terms)
+    frequency_score = sum(frequencies) / (3 * len(query_terms))
+    return 0.75 * coverage + 0.25 * frequency_score
 
 
 class KnowledgeError(Exception):
@@ -346,8 +444,8 @@ class KnowledgeService:
 
         model = _embedding_model()
         query_embedding = model.encode([query], convert_to_tensor=False)[0].tolist()
-        passages: list[RetrievedPassage] = []
-        seen_chunk_ids: set[str] = set()
+        candidates: dict[str, RetrievedPassage] = {}
+        exact_chunk_ids: set[str] = set()
 
         def append_matches(
             chunk_ids: list[str],
@@ -359,7 +457,7 @@ class KnowledgeService:
             for chunk_id, text, metadata, embedding in zip(
                 chunk_ids, documents, metadatas, embeddings, strict=True
             ):
-                if chunk_id in seen_chunk_ids or text is None or metadata is None:
+                if text is None or metadata is None:
                     continue
                 if exact_identifier is not None and re.search(
                     rf"(?<![A-Z0-9]){re.escape(exact_identifier)}(?![A-Z0-9])",
@@ -371,23 +469,23 @@ class KnowledgeService:
                 filename = document_names.get(document_id)
                 if filename is None or embedding is None:
                     continue
-                seen_chunk_ids.add(chunk_id)
-                passages.append(
-                    RetrievedPassage(
+                similarity = (
+                    1.0
+                    if exact_identifier is not None
+                    else _cosine_similarity(
+                        query_embedding, [float(value) for value in embedding]
+                    )
+                )
+                existing = candidates.get(chunk_id)
+                if existing is None or similarity > existing.similarity:
+                    candidates[chunk_id] = RetrievedPassage(
                         document_id=document_id,
                         document=filename,
                         content=text,
-                        similarity=(
-                            1.0
-                            if exact_identifier is not None
-                            else _cosine_similarity(
-                                query_embedding, [float(value) for value in embedding]
-                            )
-                        ),
+                        similarity=similarity,
                     )
-                )
-                if len(passages) == MAX_SEARCH_RESULTS:
-                    return
+                if exact_identifier is not None:
+                    exact_chunk_ids.add(chunk_id)
 
         structured_identifiers = [
             identifier.upper()
@@ -419,12 +517,10 @@ class KnowledgeService:
                 exact_results["embeddings"],
                 exact_identifier=identifier,
             )
-            if len(passages) == MAX_SEARCH_RESULTS:
-                return passages
 
         results = collection.query(
             query_embeddings=[query_embedding],
-            n_results=min(count, MAX_SEARCH_RESULTS * 2),
+            n_results=min(count, MAX_SEMANTIC_CANDIDATES),
             include=["documents", "metadatas", "embeddings"],
         )
         append_matches(
@@ -434,4 +530,36 @@ class KnowledgeService:
             results["embeddings"][0],
         )
 
-        return passages
+        query_terms = list(dict.fromkeys(_search_terms(query)))[:6]
+        for term in query_terms:
+            lexical_results = collection.get(
+                where_document={"$contains": term},
+                limit=MAX_LEXICAL_CANDIDATES,
+                include=["documents", "metadatas", "embeddings"],
+            )
+            append_matches(
+                lexical_results["ids"],
+                lexical_results["documents"],
+                lexical_results["metadatas"],
+                lexical_results["embeddings"],
+            )
+
+        ranked: list[RetrievedPassage] = []
+        for chunk_id, passage in candidates.items():
+            if chunk_id in exact_chunk_ids:
+                ranked.append(passage)
+                continue
+            lexical_score = _lexical_relevance(
+                query_terms, passage.content, passage.document
+            )
+            ranked.append(
+                RetrievedPassage(
+                    document_id=passage.document_id,
+                    document=passage.document,
+                    content=passage.content,
+                    similarity=min(1.0, passage.similarity + 0.25 * lexical_score),
+                )
+            )
+
+        ranked.sort(key=lambda passage: passage.similarity, reverse=True)
+        return ranked[:MAX_SEARCH_RESULTS]

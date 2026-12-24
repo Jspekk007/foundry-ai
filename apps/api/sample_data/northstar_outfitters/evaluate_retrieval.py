@@ -13,6 +13,19 @@ DEFAULT_INDEX = (
     Path(__file__).resolve().parents[2] / "var" / "knowledge" / "vector-index"
 )
 DEFAULT_QUESTIONS = ROOT / "evaluation" / "retrieval_questions.jsonl"
+PAIRED_PDF_FIXTURES = {f"0{number}-" for number in range(1, 6)}
+
+
+def expected_source_names(filenames: list[str]) -> set[str]:
+    """Accept PDF or fallback TXT names for the original sample fixtures."""
+    expected = set(filenames)
+    for filename in filenames:
+        path = Path(filename)
+        if path.suffix.lower() == ".pdf" and any(
+            path.name.startswith(prefix) for prefix in PAIRED_PDF_FIXTURES
+        ):
+            expected.add(f"{path.stem}.txt")
+    return expected
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -63,7 +76,7 @@ def main() -> None:
     hits = 0
 
     for item in answerable:
-        expected = set(item["expected_sources"])
+        expected = expected_source_names(item["expected_sources"])
         started = time.perf_counter()
         embedding = model.encode(
             [item["question"]], convert_to_tensor=False

@@ -25,11 +25,11 @@ The HTTP API exposes:
   with `{"useful": true|false, "comment": "optional"}` to record or update an
   answer rating
 
-Chat retrieves up to five passages and stores the contributing filenames and
-cosine similarity scores on the assistant message. Contact details and payment
-card numbers are redacted from indexed text. If a remote generation provider
-is configured, the user must approve sending retrieved excerpts before the
-answer is generated.
+Chat retrieves up to five passages by combining vector similarity with
+keyword matches, then stores the contributing filenames and match scores on
+the assistant message. Contact details and payment card numbers are redacted
+from indexed text. If a remote generation provider is configured, the user must
+approve sending retrieved excerpts before the answer is generated.
 
 Feedback is associated with its answer and retrieved sources for later
 evaluation or training-data curation; it does not automatically train a model.

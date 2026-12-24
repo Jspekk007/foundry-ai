@@ -11,10 +11,10 @@ fact.
 
 The root `apps/api/sample_data/northstar_outfitters` folder is the editable
 source. It contains five original PDF fixtures and 13 additional TXT/CSV
-documents. The original TXT files paired with the five PDFs are retained as
-the PDF source copies and are not uploaded by the helper, avoiding duplicate
-search results. The new CSVs provide structured finance, channel, competitor,
-supplier, inventory, and support data.
+documents. Paired TXT files provide a fallback copy of the five PDF fixtures
+when PDF parsing is unavailable; the upload helper uses one version of each
+fixture to avoid duplicate search results. The new CSVs provide structured
+finance, channel, competitor, supplier, inventory, and support data.
 
 ## Load the corpus
 
@@ -32,12 +32,17 @@ From `apps/api`, upload the five PDF fixtures and all new TXT/CSV documents:
 uv run python sample_data/northstar_outfitters/upload_sample_data.py
 ```
 
-The helper uploads to `http://127.0.0.1:8000` by default, skips filenames
-already listed by the API, and prints each document's indexed chunk count.
+The helper uploads to `http://127.0.0.1:8000` by default, skips filenames or
+paired fixtures already listed by the API, and prints each document's indexed
+chunk count.
 When using the frontend's API proxy, pass
 `--base-url http://127.0.0.1:3000 --api-prefix /api/chat`. Override the API URL
-with `--base-url`. Use `--skip-pdf-fixtures` when you only want to upload the
-text/CSV corpus and do not need the PDF parser fixtures.
+with `--base-url`. Use `--skip-pdf-fixtures` when PDF parsing is unavailable;
+the helper uploads the paired TXT copies of the five original documents
+instead. This keeps their shipping, catalog, returns, and support guidance
+available to chat. If the five fixtures are listed in Knowledge Base but still
+do not appear in chat sources, add `--refresh-paired-fixtures` to delete and
+rebuild only those five sample documents in the vector index.
 To refresh a changed sample file, delete its indexed copy from **Knowledge
 Base** before uploading it again; the current API does not replace documents
 by checksum.

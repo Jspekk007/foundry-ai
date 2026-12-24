@@ -110,6 +110,11 @@ function removeExternalApproval(modelId: string): void {
   }
 }
 
+function conversationTitleFromMessage(message: string): string {
+  const title = message.replace(/\s+/g, " ").trim();
+  return title.length > 80 ? `${title.slice(0, 79)}…` : title;
+}
+
 export function Chat() {
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
@@ -187,6 +192,19 @@ export function Chat() {
       }));
       setMessages(chatMessages);
       setActiveConversationId(conversationId);
+      const firstUserMessage = response.messages.find(
+        (message) => message.role === MessageRole.USER,
+      );
+      if (firstUserMessage) {
+        const title = conversationTitleFromMessage(firstUserMessage.content);
+        setConversations((current) =>
+          current.map((conversation) =>
+            conversation.id === conversationId && !conversation.title
+              ? { ...conversation, title }
+              : conversation,
+          ),
+        );
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load conversation.",
@@ -328,20 +346,16 @@ export function Chat() {
     }
   };
 
-  const handleNewConversation = async () => {
-    setLoading(true);
+  const handleNewConversation = () => {
+    if (loading || initializingConversations) return;
+    setActiveConversationId(null);
+    setMessages([]);
+    setInput("");
     setError(null);
-    try {
-      const conversation = await createConversation();
-      setConversations((current) => [conversation, ...current]);
-      await selectConversation(conversation.id);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to create conversation.",
-      );
-    } finally {
-      setLoading(false);
-    }
+    setStreamStatus(null);
+    setStreamingContent("");
+    setStreamingVisible(false);
+    inputRef.current?.focus();
   };
 
   const handleDeleteConversation = (conversationId: string) => {
@@ -418,7 +432,9 @@ export function Chat() {
     try {
       let conversationId = activeConversationId;
       if (!conversationId) {
-        const conversation = await createConversation(message.slice(0, 80));
+        const conversation = await createConversation(
+          conversationTitleFromMessage(message),
+        );
         conversationId = conversation.id;
         setConversations((current) => [conversation, ...current]);
         setActiveConversationId(conversationId);
@@ -530,7 +546,14 @@ export function Chat() {
       setConversations((current) =>
         current.map((c) =>
           c.id === conversationId
-            ? { ...c, updated_at: response.assistant_message.created_at }
+            ? {
+                ...c,
+                title:
+                  response.conversation.title ||
+                  c.title ||
+                  conversationTitleFromMessage(message),
+                updated_at: response.assistant_message.created_at,
+              }
             : c,
         ),
       );
@@ -745,10 +768,10 @@ export function Chat() {
 
         {conversationToDelete && (
           <ConfirmationDialog
-            title="Delete conversation?"
-            description={`Delete "${conversationToDelete.title || "Untitled conversation"}" and its messages? This cannot be undone.`}
-            confirmLabel="Delete conversation"
-            cancelLabel="Keep conversation"
+            title="Delete this thread?"
+            description={`This will remove “${conversationToDelete.title || "New conversation"}” and its messages. This action cannot be undone.`}
+            confirmLabel="Delete thread"
+            cancelLabel="Keep thread"
             pendingLabel="Deleting..."
             pending={deletingConversation}
             error={conversationDeleteError}

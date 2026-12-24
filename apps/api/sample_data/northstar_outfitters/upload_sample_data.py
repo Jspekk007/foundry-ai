@@ -24,7 +24,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-pdf-fixtures",
         action="store_true",
-        help="Skip the five original PDF documents if they are not already indexed.",
+        help=(
+            "Use the paired TXT copies of the five original documents instead "
+            "of uploading their PDFs."
+        ),
+    )
+    parser.add_argument(
+        "--refresh-paired-fixtures",
+        action="store_true",
+        help=(
+            "Delete and reupload existing 01-05 PDF/TXT fixtures to rebuild "
+            "their vector entries."
+        ),
     )
     return parser
 
@@ -38,12 +49,23 @@ def sample_files(skip_pdfs: bool) -> list[Path]:
             continue
         if skip_pdfs and path.suffix.lower() == ".pdf":
             continue
-        if path.suffix.lower() == ".txt" and any(
+        is_paired_text = path.suffix.lower() == ".txt" and any(
             path.name.startswith(prefix) for prefix in PAIRED_TEXT_FIXTURES
-        ):
+        )
+        if is_paired_text and not skip_pdfs:
             continue
         files.append(path)
     return files
+
+
+def paired_fixture_name(filename: str) -> str | None:
+    path = Path(filename)
+    if path.suffix.lower() not in {".pdf", ".txt"} or not any(
+        path.name.startswith(prefix) for prefix in PAIRED_TEXT_FIXTURES
+    ):
+        return None
+    counterpart_extension = ".txt" if path.suffix.lower() == ".pdf" else ".pdf"
+    return f"{path.stem}{counterpart_extension}"
 
 
 def request_json(url: str) -> object:
@@ -70,6 +92,12 @@ def upload_file(url: str, path: Path) -> dict[str, object]:
         return json.loads(response.read().decode("utf-8"))
 
 
+def delete_document(url: str) -> None:
+    request = urllib.request.Request(url, method="DELETE")
+    with urllib.request.urlopen(request, timeout=30):
+        return
+
+
 def main() -> None:
     args = build_parser().parse_args()
     api_prefix = args.api_prefix.rstrip("/")
@@ -85,19 +113,43 @@ def main() -> None:
         raise SystemExit(
             "The knowledge documents endpoint returned an unexpected response."
         )
-    existing_names = {
-        item.get("filename")
+    existing_documents = {
+        item["filename"]: item["id"]
         for item in existing
-        if isinstance(item, dict) and isinstance(item.get("filename"), str)
+        if isinstance(item, dict)
+        and isinstance(item.get("filename"), str)
+        and isinstance(item.get("id"), str)
     }
+    existing_names = set(existing_documents)
+
+    if args.refresh_paired_fixtures:
+        fixture_names: set[str] = set()
+        for path in sample_files(args.skip_pdf_fixtures):
+            counterpart = paired_fixture_name(path.name)
+            if counterpart is not None:
+                fixture_names.update((path.name, counterpart))
+        for filename in sorted(fixture_names.intersection(existing_names)):
+            document_id = existing_documents[filename]
+            try:
+                delete_document(f"{endpoint}/{document_id}")
+            except urllib.error.HTTPError as error:
+                detail = error.read().decode("utf-8", errors="replace")
+                raise SystemExit(
+                    f"Delete failed for {filename} ({error.code}): {detail}"
+                ) from error
+            print(f"REFRESH {filename}")
+            existing_names.remove(filename)
 
     uploaded = 0
     skipped = 0
     for path in sample_files(args.skip_pdf_fixtures):
-        if path.name in existing_names:
+        counterpart = paired_fixture_name(path.name)
+        if path.name in existing_names or (
+            counterpart is not None and counterpart in existing_names
+        ):
             print(
                 f"SKIP  {path.name} "
-                "(a document with this filename is already indexed)"
+                "(this file or its paired fixture is already indexed)"
             )
             skipped += 1
             continue
