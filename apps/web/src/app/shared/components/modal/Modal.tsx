@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -39,6 +39,18 @@ interface ConfirmationDialogProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+function subscribeToDocumentBody(): () => void {
+  return () => {};
+}
+
+function getDocumentBody(): HTMLElement {
+  return document.body;
+}
+
+function getServerDocumentBody(): null {
+  return null;
+}
+
 export function Modal({
   title,
   description,
@@ -57,11 +69,11 @@ export function Modal({
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   const closeOnEscapeRef = useRef(closeOnEscape);
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setPortalTarget(document.body);
-  }, []);
+  const portalTarget = useSyncExternalStore(
+    subscribeToDocumentBody,
+    getDocumentBody,
+    getServerDocumentBody,
+  );
 
   useEffect(() => {
     closeRef.current = onClose;

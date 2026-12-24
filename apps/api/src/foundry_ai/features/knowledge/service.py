@@ -459,11 +459,15 @@ class KnowledgeService:
             ):
                 if text is None or metadata is None:
                     continue
-                if exact_identifier is not None and re.search(
-                    rf"(?<![A-Z0-9]){re.escape(exact_identifier)}(?![A-Z0-9])",
-                    text,
-                    re.IGNORECASE,
-                ) is None:
+                if (
+                    exact_identifier is not None
+                    and re.search(
+                        rf"(?<![A-Z0-9]){re.escape(exact_identifier)}(?![A-Z0-9])",
+                        text,
+                        re.IGNORECASE,
+                    )
+                    is None
+                ):
                     continue
                 document_id = uuid.UUID(metadata["document_id"])
                 filename = document_names.get(document_id)

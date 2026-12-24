@@ -2,12 +2,10 @@
 """Upload the Northstar sample corpus to a running local Foundry API."""
 
 import argparse
-import json
 import mimetypes
-import urllib.error
-import urllib.request
-import uuid
 from pathlib import Path
+
+import httpx
 
 ROOT = Path(__file__).resolve().parent
 PAIRED_TEXT_FIXTURES = {f"0{number}-" for number in range(1, 6)}
@@ -69,33 +67,35 @@ def paired_fixture_name(filename: str) -> str | None:
 
 
 def request_json(url: str) -> object:
-    with urllib.request.urlopen(url, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8"))
+    response = httpx.get(url, timeout=30)
+    response.raise_for_status()
+    return response.json()
 
 
 def upload_file(url: str, path: Path) -> dict[str, object]:
-    boundary = f"----foundry-{uuid.uuid4().hex}"
     content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    content = path.read_bytes()
-    body = (
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="file"; filename="{path.name}"\r\n'
-        f"Content-Type: {content_type}\r\n\r\n"
-    ).encode() + content + f"\r\n--{boundary}--\r\n".encode("ascii")
-    request = urllib.request.Request(
-        url,
-        data=body,
-        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
-        method="POST",
-    )
-    with urllib.request.urlopen(request, timeout=300) as response:
-        return json.loads(response.read().decode("utf-8"))
+    with path.open("rb") as file:
+        response = httpx.post(
+            url,
+            files={"file": (path.name, file, content_type)},
+            timeout=300,
+        )
+    response.raise_for_status()
+    result = response.json()
+    if not isinstance(result, dict):
+        raise SystemExit("The upload endpoint returned an unexpected response.")
+    return result
 
 
 def delete_document(url: str) -> None:
-    request = urllib.request.Request(url, method="DELETE")
-    with urllib.request.urlopen(request, timeout=30):
-        return
+    response = httpx.delete(url, timeout=30)
+    response.raise_for_status()
+
+
+def _http_error_detail(error: httpx.HTTPError) -> str:
+    if isinstance(error, httpx.HTTPStatusError):
+        return f"HTTP {error.response.status_code}: {error.response.text}"
+    return str(error)
 
 
 def main() -> None:
@@ -106,7 +106,7 @@ def main() -> None:
     endpoint = f"{args.base_url.rstrip('/')}{api_prefix}/knowledge/documents"
     try:
         existing = request_json(endpoint)
-    except urllib.error.URLError as error:
+    except httpx.HTTPError as error:
         raise SystemExit(f"Could not reach {endpoint}: {error}") from error
 
     if not isinstance(existing, list):
@@ -132,10 +132,10 @@ def main() -> None:
             document_id = existing_documents[filename]
             try:
                 delete_document(f"{endpoint}/{document_id}")
-            except urllib.error.HTTPError as error:
-                detail = error.read().decode("utf-8", errors="replace")
+            except httpx.HTTPError as error:
+                detail = _http_error_detail(error)
                 raise SystemExit(
-                    f"Delete failed for {filename} ({error.code}): {detail}"
+                    f"Delete failed for {filename}: {detail}"
                 ) from error
             print(f"REFRESH {filename}")
             existing_names.remove(filename)
@@ -155,10 +155,10 @@ def main() -> None:
             continue
         try:
             result = upload_file(endpoint, path)
-        except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", errors="replace")
+        except httpx.HTTPError as error:
+            detail = _http_error_detail(error)
             raise SystemExit(
-                f"Upload failed for {path.name} ({error.code}): {detail}"
+                f"Upload failed for {path.name}: {detail}"
             ) from error
         print(
             f"INDEX {path.name} ({result.get('chunk_count', '?')} chunks)"

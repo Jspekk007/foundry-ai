@@ -62,15 +62,11 @@ class ChatService:
         approve_external_processing: bool,
         external_provider: bool,
     ) -> PreparedChatMessage:
-        conversation = await self.conversation_service.get_conversation(
-            conversation_id
-        )
+        conversation = await self.conversation_service.get_conversation(conversation_id)
         if conversation is None:
             raise ConversationNotFoundError(conversation_id)
 
-        passages = (
-            await self.knowledge_service.retrieve(message)
-        )[:MAX_CHAT_PASSAGES]
+        passages = (await self.knowledge_service.retrieve(message))[:MAX_CHAT_PASSAGES]
         if passages and external_provider and not approve_external_processing:
             raise ExternalProcessingApprovalRequiredError
 
@@ -88,7 +84,8 @@ class ChatService:
                 None,
             )
             if first_user_message is not None:
-                conversation = await self.conversation_service.update_conversation_title(
+                conversation_service = self.conversation_service
+                conversation = await conversation_service.update_conversation_title(
                     conversation_id,
                     _conversation_title(first_user_message.content),
                 )
